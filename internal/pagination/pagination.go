@@ -56,7 +56,8 @@ func Fetch[T any](ctx context.Context, fn Fetcher[T], opts Options) (*Envelope[T
 		limit = DefaultLimit
 	}
 
-	out := &Envelope[T]{}
+	// Initialize Items so that JSON prints empty results as [] instead of null.
+	out := &Envelope[T]{Items: []T{}}
 	var lastPage *Page[T]
 	offset := opts.Offset
 	if offset < 0 {
