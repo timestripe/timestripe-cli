@@ -301,6 +301,10 @@ timestripe done "Draft the Q3 plan"
 # Attach a file to a goal (appended inline to its description)
 timestripe goals attach gl_xyz ./screenshot.png
 
+# Append an image to an existing comment and read back its HTTPS URL.
+# This edits the comment. Inspect it before retrying a failed readback.
+timestripe comments attach "$COMMENT_ID" - --filename chart.png --json < chart.png
+
 # Delete a bucket
 timestripe buckets delete bkt_xyz
 

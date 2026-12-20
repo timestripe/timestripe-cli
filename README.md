@@ -120,6 +120,39 @@ Related commands:
 
 Most resource commands expose `list`, `get`, `create`, `update`, and `delete`. `events`, `memberships`, and `users` are read-only: they expose `list` and `get` only. Run `--help` on any command for details.
 
+## Attach images and files
+
+Both commands **edit an existing object**. The v3 API appends an inline image
+or a file link to the end of its Markdown description. Use the regular CLI
+OAuth session or API key with write access. No browser cookies are needed.
+
+```sh
+timestripe comments attach "$COMMENT_ID" ./chart.png --json
+timestripe goals attach "$GOAL_ID" - --filename report.pdf --json < report.pdf
+```
+
+For stdin, supply a basename with an extension to preserve the file type.
+Without `--filename`, stdin keeps its legacy name `stdin`. The CLI buffers the
+multipart body in memory.
+
+With `--json`, a successful result looks like
+`{"url":"https://example.org/uploads/chart.png"}`. The server already added
+the link to the target. Do not append it a second time. Access to the file
+depends on the server's sharing rules.
+
+The [v3 schema](https://timestripe.com/api/v3/schema/) specifies a 201
+response without a URL contract. When an output format is explicitly selected,
+the CLI reads the target before and after the POST. It returns a URL only
+when the original text is followed by one recognizable HTTPS Markdown image
+or link. Avoid concurrent edits. If the initial read fails, nothing is
+uploaded. If the upload succeeds but the URL cannot be determined, the command
+exits with an error. **Inspect the target before retrying** to avoid duplicates.
+Without a format flag, `attach` still makes one POST and prints a confirmation,
+even when piped.
+
+There is no documented v3 upload that returns a URL before a comment exists.
+See the [proposed standalone upload contract](api/standalone-upload.md).
+
 ## Shortcuts
 
 ### Quick commands

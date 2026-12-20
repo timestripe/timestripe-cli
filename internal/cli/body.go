@@ -5,9 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime"
 	"mime/multipart"
+	"net/textproto"
 	"os"
 	"path/filepath"
+	"strings"
 
 	"github.com/spf13/cobra"
 
@@ -63,13 +66,19 @@ func encodeJSONBody(body map[string]any) (string, io.Reader, error) {
 
 // encodeMultipartFile builds a multipart/form-data body with a single file
 // field. path may be "-" to read from stdin (filename defaults to "stdin").
-func encodeMultipartFile(cmd *cobra.Command, field, path string) (string, io.Reader, error) {
+func encodeMultipartFile(cmd *cobra.Command, field, path, filename string) (string, io.Reader, error) {
 	var src io.Reader
 	name := filepath.Base(path)
 	if path == "-" {
 		src = cmd.InOrStdin()
-		name = "stdin"
+		name = filename
+		if name == "" {
+			name = "stdin"
+		}
 	} else {
+		if filename != "" {
+			return "", nil, fmt.Errorf("--filename requires stdin (-)")
+		}
 		f, err := os.Open(path)
 		if err != nil {
 			return "", nil, fmt.Errorf("open %s: %w", path, err)
@@ -77,9 +86,19 @@ func encodeMultipartFile(cmd *cobra.Command, field, path string) (string, io.Rea
 		defer f.Close()
 		src = f
 	}
+	if name == "." || name == ".." || strings.TrimSpace(name) == "" || strings.ContainsAny(name, "/\\\r\n\x00") {
+		return "", nil, fmt.Errorf("expected a filename without directory or control characters")
+	}
 	var buf bytes.Buffer
 	w := multipart.NewWriter(&buf)
-	fw, err := w.CreateFormFile(field, name)
+	contentType := mime.TypeByExtension(filepath.Ext(name))
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+	header := make(textproto.MIMEHeader)
+	header.Set("Content-Disposition", multipart.FileContentDisposition(field, name))
+	header.Set("Content-Type", contentType)
+	fw, err := w.CreatePart(header)
 	if err != nil {
 		return "", nil, err
 	}
