@@ -150,6 +150,12 @@ link. Avoid concurrent edits. If the initial read fails, nothing is
 uploaded. If the upload succeeds but the URL cannot be determined, the command
 exits with status 3 and writes the warning to stderr. **Inspect the target
 before retrying** to avoid duplicates.
+
+Status 3 confirms that the server accepted the file. Other failures do not
+guarantee that the target was unchanged. If a POST times out, is interrupted,
+loses its connection or returns a server error, the outcome may be unknown.
+Check the description before resending the file. Do not retry automatically.
+
 Without a format flag, `attach` still makes one POST and prints a confirmation,
 even when piped.
 
