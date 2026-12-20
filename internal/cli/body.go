@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode"
 
 	"github.com/spf13/cobra"
 
@@ -64,30 +65,31 @@ func encodeJSONBody(body map[string]any) (string, io.Reader, error) {
 	return "application/json", bytes.NewReader(b), nil
 }
 
-// encodeMultipartFile builds a multipart/form-data body with a single file
-// field. path may be "-" to read from stdin (filename defaults to "stdin").
-func encodeMultipartFile(cmd *cobra.Command, field, path, filename string) (string, io.Reader, error) {
-	var src io.Reader
-	name := filepath.Base(path)
-	if path == "-" {
-		src = cmd.InOrStdin()
-		name = filename
-		if name == "" {
-			name = "stdin"
-		}
-	} else {
+func attachmentName(path, filename string) (string, error) {
+	if path != "-" {
 		if filename != "" {
-			return "", nil, fmt.Errorf("--filename requires stdin (-)")
+			return "", fmt.Errorf("--filename requires stdin (-)")
 		}
+		filename = filepath.Base(path)
+	} else if filename == "" {
+		filename = "stdin"
+	}
+	if filename == "." || filename == ".." || strings.TrimSpace(filename) == "" || strings.ContainsAny(filename, "/\\") || strings.IndexFunc(filename, unicode.IsControl) >= 0 {
+		return "", fmt.Errorf("expected a filename without directory or control characters")
+	}
+	return filename, nil
+}
+
+// encodeMultipartFile reads stdin for "-" after access checks have succeeded.
+func encodeMultipartFile(cmd *cobra.Command, field, path, name string) (string, io.Reader, error) {
+	src := cmd.InOrStdin()
+	if path != "-" {
 		f, err := os.Open(path)
 		if err != nil {
 			return "", nil, fmt.Errorf("open %s: %w", path, err)
 		}
 		defer f.Close()
 		src = f
-	}
-	if name == "." || name == ".." || strings.TrimSpace(name) == "" || strings.ContainsAny(name, "/\\\r\n\x00") {
-		return "", nil, fmt.Errorf("expected a filename without directory or control characters")
 	}
 	var buf bytes.Buffer
 	w := multipart.NewWriter(&buf)

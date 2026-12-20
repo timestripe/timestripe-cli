@@ -16,6 +16,10 @@ func main() {
 	defer stop()
 
 	if err := cli.Execute(ctx); err != nil {
+		if errors.Is(err, cli.ErrAttachmentCommitted) {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(3)
+		}
 		// A cancelled context means the user pressed Ctrl-C; the signal, not a
 		// stack of error text, is the message.
 		if errors.Is(err, context.Canceled) {

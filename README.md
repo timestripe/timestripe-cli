@@ -133,7 +133,8 @@ timestripe goals attach "$GOAL_ID" - --filename report.pdf --json < report.pdf
 
 For stdin, supply a basename with an extension to preserve the file type.
 Without `--filename`, stdin keeps its legacy name `stdin`. The CLI buffers the
-multipart body in memory.
+multipart body in memory. Both local and stdin filenames must be basenames
+without backslashes or control characters.
 
 With `--json`, a successful result looks like
 `{"url":"https://example.org/uploads/chart.png"}`. The server already added
@@ -144,9 +145,11 @@ The [v3 schema](https://timestripe.com/api/v3/schema/) specifies a 201
 response without a URL contract. When an output format is explicitly selected,
 the CLI reads the target before and after the POST. It returns a URL only
 when the original text is followed by one recognizable HTTPS Markdown image
-or link. Avoid concurrent edits. If the initial read fails, nothing is
+or link. The CLI does not verify the hosting domain or ownership of the
+link. Avoid concurrent edits. If the initial read fails, nothing is
 uploaded. If the upload succeeds but the URL cannot be determined, the command
-exits with an error. **Inspect the target before retrying** to avoid duplicates.
+exits with status 3 and writes the warning to stderr. **Inspect the target
+before retrying** to avoid duplicates.
 Without a format flag, `attach` still makes one POST and prints a confirmation,
 even when piped.
 

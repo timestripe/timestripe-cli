@@ -3,6 +3,7 @@ package cli
 import (
 	"bytes"
 	"encoding/json"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -98,6 +99,7 @@ func TestAttachRequests(t *testing.T) {
 		{"write denied", []int{200, 403}, "403", []string{"--json"}},
 		{"readback denied", []int{200, 201, 403}, "file attached", []string{"--json"}},
 		{"unchanged", []int{200, 201, 200}, "avoid duplicates", []string{"--json"}},
+		{"control character", nil, "filename", []string{"--filename", "bad\x7fname"}},
 		{"unsafe filename", nil, "filename", []string{"--filename", "../unsafe.png"}},
 		{"header injection", nil, "filename", []string{"--filename", "bad\r\nname"}},
 	} {
@@ -118,6 +120,9 @@ func TestAttachRequests(t *testing.T) {
 			}))
 			defer srv.Close()
 			out, err := runAgainst(t, srv.URL, append([]string{"comments", "attach", "item", "-"}, tc.flags...)...)
+			if errors.Is(err, ErrAttachmentCommitted) != (len(tc.statuses) == 3) {
+				t.Fatalf("unexpected upload outcome: %v", err)
+			}
 			if n != len(tc.statuses) {
 				t.Errorf("got %d requests", n)
 			}
@@ -145,6 +150,34 @@ func TestAppendedURLRejectsAmbiguousOrUnsafeResults(t *testing.T) {
 	} {
 		if got, err := appendedURL("old", after); err == nil {
 			t.Errorf("accepted %q from %q", got, after)
+		}
+	}
+}
+
+func TestAttachmentReadDeniedBeforeStdin(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" {
+			t.Errorf("unexpected %s", r.Method)
+		}
+		w.WriteHeader(http.StatusForbidden)
+	}))
+	defer srv.Close()
+	t.Setenv("TIMESTRIPE_BACKEND", srv.URL)
+	t.Setenv("TIMESTRIPE_TOKEN", "test-token")
+	root := newRootCmd()
+	input := strings.NewReader("payload")
+	root.SetIn(input)
+	root.SetArgs([]string{"comments", "attach", "item", "-", "--json"})
+	if err := root.Execute(); err == nil || input.Len() != len("payload") {
+		t.Fatalf("denied read consumed input or succeeded: %v", err)
+	}
+}
+
+func TestAppendedURLMarkdownVariants(t *testing.T) {
+	for _, suffix := range []string{"[report [1].pdf](https://example.org/a)", "![](<https://example.org/a>)", "[report \\[1\\]](https://example.org/a)"} {
+		got, err := appendedURL("text  \n", "text\n"+suffix)
+		if err != nil || got != "https://example.org/a" {
+			t.Errorf("%q: %q %v", suffix, got, err)
 		}
 	}
 }

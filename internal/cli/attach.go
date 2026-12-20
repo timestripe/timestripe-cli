@@ -2,17 +2,22 @@ package cli
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/url"
 	"regexp"
 	"strings"
+	"unicode"
 
 	"github.com/spf13/cobra"
 
 	"github.com/timestripe/timestripe-cli/internal/api"
 	"github.com/timestripe/timestripe-cli/internal/output"
 )
+
+// ErrAttachmentCommitted signals that retrying the upload may duplicate a file.
+var ErrAttachmentCommitted = errors.New("file attached")
 
 func newAttachCmd(resource string) *cobra.Command {
 	var filename string
@@ -22,7 +27,7 @@ func newAttachCmd(resource string) *cobra.Command {
 		Long: "Append an inline image or file link to an existing " + resource + ". " +
 			"Use - with --filename for stdin. Use --json to read the description " +
 			"before and after upload and return the appended HTTPS URL. " +
-			"If URL detection fails after upload, inspect the attachment before retrying.",
+			"If URL detection fails after upload, exit status 3 means the file was attached. Inspect it before retrying.",
 		Args: cobra.ExactArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			format, err := pickFormat(cmd)
@@ -35,19 +40,23 @@ func newAttachCmd(resource string) *cobra.Command {
 				return err
 			}
 			id, path := args[0], args[1]
-			ct, body, err := encodeMultipartFile(cmd, "file", path, filename)
+			name, err := attachmentName(path, filename)
 			if err != nil {
 				return err
 			}
 
 			// Preserve the single POST and confirmation for existing unflagged callers.
-			wantURL := outputFlags != (output.Flags{})
+			wantURL := outputFlags.JSON || outputFlags.YAML || outputFlags.Table || outputFlags.Markdown || outputFlags.CSV
 			var before string
 			if wantURL {
 				before, err = attachmentDescription(ctx, client, resource, id)
 				if err != nil {
 					return fmt.Errorf("read description before upload: %w", err)
 				}
+			}
+			ct, body, err := encodeMultipartFile(cmd, "file", path, name)
+			if err != nil {
+				return err
 			}
 			post := client.CommentsAttachmentsCreateWithBody
 			if resource == "goal" {
@@ -65,6 +74,7 @@ func newAttachCmd(resource string) *cobra.Command {
 				}
 				return apiError(resp.StatusCode, data)
 			}
+			_, _ = io.Copy(io.Discard, resp.Body)
 			if !wantURL {
 				_, err = fmt.Fprintf(cmd.OutOrStdout(), "Attached %s to %s %s\n", path, resource, id)
 				return err
@@ -76,10 +86,14 @@ func newAttachCmd(resource string) *cobra.Command {
 				link, err = appendedURL(before, after)
 			}
 			if err != nil {
-				return fmt.Errorf("file attached to %s %s, but URL unavailable: %w. Inspect the %s before retrying to avoid duplicates", resource, id, err, resource)
+				return fmt.Errorf("%w to %s %s, but URL unavailable: %w. Inspect the %s before retrying to avoid duplicates", ErrAttachmentCommitted, resource, id, err, resource)
 			}
-			return output.Render(cmd.OutOrStdout(), format, map[string]string{"url": link},
+			err = output.Render(cmd.OutOrStdout(), format, map[string]string{"url": link},
 				&output.Tabular{Headers: []string{"URL"}, Rows: [][]string{{link}}})
+			if err != nil {
+				return fmt.Errorf("%w, but could not write URL: %w", ErrAttachmentCommitted, err)
+			}
+			return nil
 		},
 	}
 	cmd.Flags().StringVar(&filename, "filename", "", "filename for stdin, including extension (default stdin)")
@@ -115,15 +129,20 @@ func attachmentDescription(ctx context.Context, client *api.ClientWithResponses,
 
 // Only accept one appended inline image or link. An old link, a concurrent
 // edit, or unfamiliar markup must never be treated as the upload result.
-var attachmentLink = regexp.MustCompile(`^!?\[(?:[^\[\]\\\r\n]|\\.)*\]\((https://[^\s<>\\]+)\)$`)
+var attachmentLink = regexp.MustCompile(`^!?\[(?:[^\[\]\\\r\n]|\\.|\[[^\[\]\r\n]*\])*\]\((<?https://[^\s<>\\]+>?)\)$`)
 
 func appendedURL(before, after string) (string, error) {
-	suffix, ok := strings.CutPrefix(after, before)
+	suffix, ok := strings.CutPrefix(after, strings.TrimRightFunc(before, unicode.IsSpace))
 	match := attachmentLink.FindStringSubmatch(strings.TrimSpace(suffix))
 	if !ok || match == nil {
 		return "", fmt.Errorf("expected one appended Markdown image or link")
 	}
 	raw := match[1]
+	if strings.HasPrefix(raw, "<") && strings.HasSuffix(raw, ">") {
+		raw = raw[1 : len(raw)-1]
+	} else if strings.ContainsAny(raw, "<>") {
+		return "", fmt.Errorf("invalid Markdown destination")
+	}
 	u, err := url.Parse(raw)
 	if err != nil || u.Hostname() == "" || u.User != nil || strings.ContainsAny(raw, "\"") {
 		return "", fmt.Errorf("invalid attachment URL")
