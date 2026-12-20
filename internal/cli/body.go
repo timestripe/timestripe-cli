@@ -5,9 +5,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"mime"
 	"mime/multipart"
+	"net/textproto"
 	"os"
 	"path/filepath"
+	"strings"
+	"unicode"
 
 	"github.com/spf13/cobra"
 
@@ -61,15 +65,25 @@ func encodeJSONBody(body map[string]any) (string, io.Reader, error) {
 	return "application/json", bytes.NewReader(b), nil
 }
 
-// encodeMultipartFile builds a multipart/form-data body with a single file
-// field. path may be "-" to read from stdin (filename defaults to "stdin").
-func encodeMultipartFile(cmd *cobra.Command, field, path string) (string, io.Reader, error) {
-	var src io.Reader
-	name := filepath.Base(path)
-	if path == "-" {
-		src = cmd.InOrStdin()
-		name = "stdin"
-	} else {
+func attachmentName(path, filename string) (string, error) {
+	if path != "-" {
+		if filename != "" {
+			return "", fmt.Errorf("--filename requires stdin (-)")
+		}
+		filename = filepath.Base(path)
+	} else if filename == "" {
+		filename = "stdin"
+	}
+	if filename == "." || filename == ".." || strings.TrimSpace(filename) == "" || strings.ContainsAny(filename, "/\\") || strings.IndexFunc(filename, unicode.IsControl) >= 0 {
+		return "", fmt.Errorf("expected a filename without directory or control characters")
+	}
+	return filename, nil
+}
+
+// encodeMultipartFile reads stdin for "-" after access checks have succeeded.
+func encodeMultipartFile(cmd *cobra.Command, field, path, name string) (string, io.Reader, error) {
+	src := cmd.InOrStdin()
+	if path != "-" {
 		f, err := os.Open(path)
 		if err != nil {
 			return "", nil, fmt.Errorf("open %s: %w", path, err)
@@ -79,7 +93,14 @@ func encodeMultipartFile(cmd *cobra.Command, field, path string) (string, io.Rea
 	}
 	var buf bytes.Buffer
 	w := multipart.NewWriter(&buf)
-	fw, err := w.CreateFormFile(field, name)
+	contentType := mime.TypeByExtension(filepath.Ext(name))
+	if contentType == "" {
+		contentType = "application/octet-stream"
+	}
+	header := make(textproto.MIMEHeader)
+	header.Set("Content-Disposition", multipart.FileContentDisposition(field, name))
+	header.Set("Content-Type", contentType)
+	fw, err := w.CreatePart(header)
 	if err != nil {
 		return "", nil, err
 	}
