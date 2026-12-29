@@ -347,6 +347,9 @@ timestripe done "Draft the Q3 plan"
 # Attach files to a goal (appended in order to its description)
 timestripe goals attach gl_xyz ./screenshot.png ./notes.pdf
 
+# Attach piped data; always name it, or it is uploaded as "stdin" with no type
+timestripe goals attach gl_xyz - --filename chart.png < chart.png
+
 # Delete a bucket
 timestripe buckets delete bkt_xyz
 

@@ -384,12 +384,14 @@ func newGoalsUpdateCmd() *cobra.Command {
 }
 
 func newGoalsAttachCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFilename(&cobra.Command{
 		Use:   "attach <id> <file>...",
 		Short: "Upload files and append them to the goal's description",
 		Long: "Upload one or more files as attachments on a goal. Each is appended, in order, " +
 			"to the goal's description as an inline image or link. Use \"-\" " +
-			"for <file> to read from stdin.",
+			"for <file> to read from stdin, and --filename to name it.",
+		Example: "  timestripe goals attach <id> photo.png notes.pdf\n" +
+			"  timestripe goals attach <id> - --filename report.pdf < report.pdf",
 		Args: cobra.MinimumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := newAPIClient(cmd.Context())
@@ -404,7 +406,7 @@ func newGoalsAttachCmd() *cobra.Command {
 				return resp.StatusCode(), resp.Body, nil
 			})
 		},
-	}
+	})
 }
 
 func newGoalsDeleteCmd() *cobra.Command {

@@ -185,3 +185,45 @@ func TestUnusableAttachmentsUploadNothing(t *testing.T) {
 		}
 	}
 }
+
+func TestAttachStdinFilename(t *testing.T) {
+	a := filepath.Join(tempFiles(t, "a.png"), "a.png")
+	for _, resource := range []string{"goals", "comments"} {
+		for _, tc := range []struct {
+			args []string
+			want []string
+		}{
+			{[]string{"-"}, []string{"stdin:"}},
+			{[]string{"-", "--filename", "my report.pdf"}, []string{"my report.pdf:"}},
+			{[]string{a, "-", "--filename", "b.pdf"}, []string{"a.png:data-a.png", "b.pdf:"}},
+		} {
+			var seen []upload
+			srv := uploadStub(t, 0, &seen)
+			if _, err := runAgainst(t, srv.URL, append([]string{resource, "attach", "x_1"}, tc.args...)...); err != nil {
+				t.Fatal(err)
+			}
+			var got []string
+			for _, u := range seen {
+				got = append(got, u.Files["file"]...)
+			}
+			if !reflect.DeepEqual(got, tc.want) {
+				t.Errorf("%s %v uploaded %v, want %v", resource, tc.args, got, tc.want)
+			}
+		}
+	}
+
+	for _, args := range [][]string{
+		{a, "--filename", "b.png"},
+		{"-", "--filename", ""},
+		{"-", "--filename", "../b.png"},
+		{"-", "--filename", `dir\b.png`},
+		{"-", "--filename", "b\r\n.png"},
+	} {
+		var seen []upload
+		srv := uploadStub(t, 0, &seen)
+		_, err := runAgainst(t, srv.URL, append([]string{"goals", "attach", "x_1"}, args...)...)
+		if err == nil || !strings.Contains(err.Error(), "--filename") || len(seen) > 0 {
+			t.Errorf("%q: err = %v, %d requests", args, err, len(seen))
+		}
+	}
+}

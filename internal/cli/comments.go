@@ -230,12 +230,14 @@ func newCommentsUpdateCmd() *cobra.Command {
 }
 
 func newCommentsAttachCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFilename(&cobra.Command{
 		Use:   "attach <id> <file>...",
 		Short: "Upload files and append them to the comment's description",
 		Long: "Upload one or more files as attachments on a comment. Each is appended, in order, " +
 			"to the comment's description as an inline image or link. Use \"-\" " +
-			"for <file> to read from stdin.",
+			"for <file> to read from stdin, and --filename to name it.",
+		Example: "  timestripe comments attach <id> photo.png notes.pdf\n" +
+			"  timestripe comments attach <id> - --filename report.pdf < report.pdf",
 		Args: cobra.MinimumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := newAPIClient(cmd.Context())
@@ -250,7 +252,7 @@ func newCommentsAttachCmd() *cobra.Command {
 				return resp.StatusCode(), resp.Body, nil
 			})
 		},
-	}
+	})
 }
 
 func newCommentsDeleteCmd() *cobra.Command {

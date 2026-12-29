@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/spf13/cobra"
 )
@@ -143,9 +144,39 @@ func formValue(v any) (string, error) {
 	}
 }
 
+// withFilename adds --filename to an attach command, which passes it on to
+// attachEach.
+func withFilename(cmd *cobra.Command) *cobra.Command {
+	cmd.Flags().String("filename", "", "name for the file read from stdin, with its extension (default \"stdin\")")
+	return cmd
+}
+
+// stdinFilename validates --filename against the files being attached.
+func stdinFilename(cmd *cobra.Command, paths []string) (string, error) {
+	if !cmd.Flags().Changed("filename") {
+		return "stdin", nil
+	}
+	name, err := cmd.Flags().GetString("filename")
+	if err != nil {
+		return "", err
+	}
+	if !slices.Contains(paths, "-") {
+		return "", fmt.Errorf("--filename names the file read from stdin; pass - as the file to use it")
+	}
+	if strings.TrimSpace(name) == "" || name == "." || name == ".." ||
+		strings.ContainsAny(name, `/\`) || strings.ContainsFunc(name, unicode.IsControl) {
+		return "", fmt.Errorf("--filename: %q is not a plain file name", name)
+	}
+	return name, nil
+}
+
 // attachEach uploads files one request at a time, in order, stopping at the
 // first failure. Paths are checked up front so a typo uploads nothing.
 func attachEach(cmd *cobra.Command, kind, id string, paths []string, upload func(contentType string, body io.Reader) (int, []byte, error)) error {
+	stdinName, err := stdinFilename(cmd, paths)
+	if err != nil {
+		return err
+	}
 	for i, path := range paths {
 		if path == "-" {
 			if slices.Contains(paths[i+1:], "-") {
@@ -157,7 +188,7 @@ func attachEach(cmd *cobra.Command, kind, id string, paths []string, upload func
 	}
 	for i, path := range paths {
 		err := func() error {
-			ct, r, err := encodeMultipartFile(cmd, "file", path)
+			ct, r, err := encodeMultipartFile(cmd, "file", path, stdinName)
 			if err != nil {
 				return err
 			}
