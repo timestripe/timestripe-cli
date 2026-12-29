@@ -179,6 +179,24 @@ timestripe goals list --done      # done
 
 `--checked` still works, but needs an `=`: `--checked=false`. The bare `--checked false` is rejected rather than silently parsed as `--checked=true`.
 
+### Goals on a board
+
+```bash
+timestripe goals list --board-id <board-id>      # across all of the board's buckets
+```
+
+### Moving a goal to another space
+
+```bash
+timestripe goals update <goal-id> --space Work --bucket none --parent none
+```
+
+The goal's bucket, parent, and assignee must be valid in the new space, so replace or clear any that aren't in the same command.
+
+### Sharing by link
+
+`--public` on `goals` and `boards` `create` / `update` makes the item viewable by anyone with its URL. `--public=false` makes it private again.
+
 ### Shell completion
 
 ```bash
@@ -207,6 +225,17 @@ timestripe goals list --json | jq '.items[] | select(.checked == false) | .name'
 # or let the server do the filtering
 timestripe goals list --open --json | jq '.items[].name'
 ```
+
+### Selecting fields
+
+`--fields` limits the response to the fields you name, in any output format. In tables and CSV they become the columns, in the order given:
+
+```bash
+timestripe goals list --fields id,name,date --csv
+timestripe add "Buy milk" --space Home --fields id,url --json
+```
+
+It works on every command that returns a resource. Names are the API's `snake_case` ones, and shell completion lists them.
 
 ## Pagination
 

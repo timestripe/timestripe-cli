@@ -49,6 +49,7 @@ func newBoardsListCmd() *cobra.Command {
 				p := &api.BoardsListParams{
 					Limit:    &limit,
 					Offset:   &offset,
+					Fields:   fieldsParam(cmd),
 					SpaceId:  strFlag(cmd, "space-id", spaceID),
 					Search:   strFlag(cmd, "search", search),
 					Archived: boolFlag(cmd, "archived", archived),
@@ -78,11 +79,11 @@ func newBoardsListCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&archived, "archived", false, "filter by archived state")
 	cmd.Flags().StringVar(&sort, "sort", "", "sort order; prefix with - for descending (e.g. -sequence_no)")
 	completeEnum(cmd, "sort", enumSortBoards, false)
-	return cmd
+	return withFields[api.Board](cmd)
 }
 
 func newBoardsGetCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.Board](&cobra.Command{
 		Use:   "get <id>",
 		Short: "Retrieve a board by ID",
 		Args:  cobra.ExactArgs(1),
@@ -91,7 +92,7 @@ func newBoardsGetCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.BoardsRetrieveWithResponse(cmd.Context(), args[0])
+			resp, err := client.BoardsRetrieveWithResponse(cmd.Context(), args[0], &api.BoardsRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -100,12 +101,12 @@ func newBoardsGetCmd() *cobra.Command {
 			}
 			return renderOrFail(cmd, resp.JSON200, (&boardTabular{[]api.Board{*resp.JSON200}}).build())
 		},
-	}
+	})
 }
 
 type boardFields struct {
 	file, name, spaceRef, description, background, layout string
-	archived                                              bool
+	archived, public                                      bool
 	sequenceNo                                            int
 }
 
@@ -118,6 +119,7 @@ func addBoardFields(cmd *cobra.Command, f *boardFields) {
 	cmd.Flags().StringVar(&f.layout, "layout", "", "board layout")
 	completeEnum(cmd, "layout", enumLayout, true)
 	cmd.Flags().BoolVar(&f.archived, "archived", false, "whether the board is archived")
+	cmd.Flags().BoolVar(&f.public, "public", false, "whether anyone with the board's URL can view it")
 	cmd.Flags().IntVar(&f.sequenceNo, "sequence-no", 0, "sort order within the parent space")
 }
 
@@ -134,6 +136,7 @@ func (f *boardFields) build(cmd *cobra.Command, client *api.ClientWithResponses)
 	ifChanged(cmd, "background", "background", f.background, body)
 	ifChanged(cmd, "layout", "layout", f.layout, body)
 	ifChanged(cmd, "archived", "archived", f.archived, body)
+	ifChanged(cmd, "public", "public", f.public, body)
 	ifChanged(cmd, "sequence-no", "sequence_no", f.sequenceNo, body)
 	if cmd.Flags().Changed("space") {
 		id, err := resolveSpaceRef(cmd.Context(), cmd, client, f.spaceRef)
@@ -167,7 +170,7 @@ func newBoardsCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.BoardsCreateWithBodyWithResponse(cmd.Context(), ct, r)
+			resp, err := client.BoardsCreateWithBodyWithResponse(cmd.Context(), &api.BoardsCreateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -178,7 +181,7 @@ func newBoardsCreateCmd() *cobra.Command {
 		},
 	}
 	addBoardFields(cmd, &f)
-	return cmd
+	return withFields[api.Board](cmd)
 }
 
 func newBoardsUpdateCmd() *cobra.Command {
@@ -200,7 +203,7 @@ func newBoardsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.BoardsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], ct, r)
+			resp, err := client.BoardsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], &api.BoardsPartialUpdateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -211,7 +214,7 @@ func newBoardsUpdateCmd() *cobra.Command {
 		},
 	}
 	addBoardFields(cmd, &f)
-	return cmd
+	return withFields[api.Board](cmd)
 }
 
 func newBoardsDeleteCmd() *cobra.Command {

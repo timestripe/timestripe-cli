@@ -66,6 +66,7 @@ func newCommentsListCmd() *cobra.Command {
 				p := &api.CommentsListParams{
 					Limit:        &limit,
 					Offset:       &offset,
+					Fields:       fieldsParam(cmd),
 					GoalId:       strFlag(cmd, "goal-id", goalID),
 					SpaceId:      strFlag(cmd, "space-id", spaceID),
 					UserId:       strFlag(cmd, "user-id", userID),
@@ -103,11 +104,11 @@ func newCommentsListCmd() *cobra.Command {
 	cmd.Flags().StringVar(&modifiedTo, "modified-to", "", "exclusive upper bound on modified_datetime (YYYY-MM-DD or RFC3339)")
 	cmd.Flags().StringVar(&sortFlag, "sort", "", "sort order; prefix with - for descending (e.g. -modified_datetime)")
 	completeEnum(cmd, "sort", enumSortComments, false)
-	return cmd
+	return withFields[api.Comment](cmd)
 }
 
 func newCommentsGetCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.Comment](&cobra.Command{
 		Use:   "get <id>",
 		Short: "Retrieve a comment by ID",
 		Args:  cobra.ExactArgs(1),
@@ -116,7 +117,7 @@ func newCommentsGetCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.CommentsRetrieveWithResponse(cmd.Context(), args[0])
+			resp, err := client.CommentsRetrieveWithResponse(cmd.Context(), args[0], &api.CommentsRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -125,7 +126,7 @@ func newCommentsGetCmd() *cobra.Command {
 			}
 			return renderOrFail(cmd, resp.JSON200, (&commentTabular{[]api.Comment{*resp.JSON200}}).build())
 		},
-	}
+	})
 }
 
 type commentFields struct {
@@ -178,7 +179,7 @@ func newCommentsCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.CommentsCreateWithBodyWithResponse(cmd.Context(), ct, r)
+			resp, err := client.CommentsCreateWithBodyWithResponse(cmd.Context(), &api.CommentsCreateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -189,7 +190,7 @@ func newCommentsCreateCmd() *cobra.Command {
 		},
 	}
 	addCommentFields(cmd, &f)
-	return cmd
+	return withFields[api.Comment](cmd)
 }
 
 func newCommentsUpdateCmd() *cobra.Command {
@@ -211,7 +212,7 @@ func newCommentsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.CommentsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], ct, r)
+			resp, err := client.CommentsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], &api.CommentsPartialUpdateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -222,7 +223,7 @@ func newCommentsUpdateCmd() *cobra.Command {
 		},
 	}
 	addCommentFields(cmd, &f)
-	return cmd
+	return withFields[api.Comment](cmd)
 }
 
 func newCommentsAttachCmd() *cobra.Command {
@@ -242,7 +243,7 @@ func newCommentsAttachCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.CommentsAttachmentsCreateWithBodyWithResponse(cmd.Context(), args[0], ct, r)
+			resp, err := client.CommentsAttachmentsCreateWithBodyWithResponse(cmd.Context(), args[0], nil, ct, r)
 			if err != nil {
 				return err
 			}

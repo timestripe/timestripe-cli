@@ -20,7 +20,7 @@ func newAddCmd() *cobra.Command {
 
 // newCheckCmd builds `done` / `reopen`, which PATCH a goal's checked state.
 func newCheckCmd(use, short string, checked bool) *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.Goal](&cobra.Command{
 		Use:     use + " <goal>",
 		Short:   short,
 		Args:    cobra.ExactArgs(1),
@@ -40,7 +40,7 @@ func newCheckCmd(use, short string, checked bool) *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.GoalsPartialUpdateWithBodyWithResponse(cmd.Context(), id, ct, r)
+			resp, err := client.GoalsPartialUpdateWithBodyWithResponse(cmd.Context(), id, &api.GoalsPartialUpdateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -49,7 +49,7 @@ func newCheckCmd(use, short string, checked bool) *cobra.Command {
 			}
 			return renderOrFail(cmd, resp.JSON200, (&goalTabular{[]api.Goal{*resp.JSON200}}).build())
 		},
-	}
+	})
 }
 
 func newDoneCmd() *cobra.Command {

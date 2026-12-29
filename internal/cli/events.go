@@ -58,6 +58,7 @@ func newEventsListCmd() *cobra.Command {
 				p := &api.EventsListParams{
 					Limit:   &limit,
 					Offset:  &offset,
+					Fields:  fieldsParam(cmd),
 					From:    ff,
 					To:      tt,
 					GoalId:  strFlag(cmd, "goal-id", goalID),
@@ -94,11 +95,11 @@ func newEventsListCmd() *cobra.Command {
 	cmd.Flags().StringVar(&sortF, "sort", "", "sort order; prefix with - for descending (e.g. -datetime)")
 	completeEnum(cmd, "sort", enumSortEvents, false)
 	completeEnum(cmd, "type", enumEventType, false)
-	return cmd
+	return withFields[api.Event](cmd)
 }
 
 func newEventsGetCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.Event](&cobra.Command{
 		Use:   "get <id>",
 		Short: "Retrieve an event by ID",
 		Args:  cobra.ExactArgs(1),
@@ -107,7 +108,7 @@ func newEventsGetCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.EventsRetrieveWithResponse(cmd.Context(), args[0])
+			resp, err := client.EventsRetrieveWithResponse(cmd.Context(), args[0], &api.EventsRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -116,7 +117,7 @@ func newEventsGetCmd() *cobra.Command {
 			}
 			return renderOrFail(cmd, resp.JSON200, (&eventTabular{[]api.Event{*resp.JSON200}}).build())
 		},
-	}
+	})
 }
 
 type eventTabular struct{ Events []api.Event }

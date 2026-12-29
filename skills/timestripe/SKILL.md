@@ -89,6 +89,21 @@ resource object.
 Supported formats (mutually exclusive): `--json`, `--yaml`, `--markdown`,
 `--table`, `--csv`. `--csv` is scalar-only.
 
+### Request only the fields you need
+
+`--fields` takes a comma-separated list of top-level API field names and works
+on every command that returns a resource (`list`, `get`, `create`, `update`,
+`add`, `done`, `reopen`, `users me`). Use it to keep output small, especially
+to leave out long `description`s:
+
+```bash
+timestripe goals list --open --fields id,name,date --json
+```
+
+The list envelope is unchanged. Selected fields are always present, `null` when
+unset. Without `--fields`, unset fields may be missing instead. An unknown name
+is rejected locally, before anything is written, with the valid names listed.
+
 ## Command surface
 
 ```
@@ -140,8 +155,9 @@ with `jq` — they are cheaper and correct across all pages.
 - `spaces list`: `--search`
 - `boards list`: `--space-id`, `--archived`, `--search`, `--sort`
 - `buckets list`: `--board-id`, `--search`, `--sort`
-- `goals list`: `--space-id`, `--bucket-id`, `--assignee-id`, `--parent-id`,
-  `--checked`, `--color`, `--horizon` (repeatable), `--date-from`, `--date-to`,
+- `goals list`: `--space-id`, `--board-id` (all buckets on the board),
+  `--bucket-id`, `--assignee-id`, `--parent-id`, `--checked`,
+  `--color`, `--horizon` (repeatable), `--date-from`, `--date-to`,
   `--updated-since`, `--search`, `--sort`
 - `comments list`: `--goal-id`, `--space-id`, `--user-id`,
   `--created-from`, `--created-to`, `--modified-from`, `--modified-to`, `--sort`
@@ -206,23 +222,34 @@ echo '{"space_id":"...","name":"Ship v1","horizon":"week"}' | \
 
 `update` performs a PATCH (send only the fields you want to change).
 
+`goals update <id> --space <space>` moves a goal to another space. If its
+bucket, parent or assignee is not valid there the API rejects the move; replace
+them or clear them in the same command, e.g. `--bucket none --parent none`.
+
+`--public` on goals and boards (`create` and `update`) makes the item viewable
+by **anyone with its URL**. Only set it when the user asks to share publicly.
+`--public=false` reverts it.
+
 Short flags, consistent across every command:
 `-f --file`, `-n --name`, `-s --space`, `-b --bucket`, `-a --assignee`,
 `-H --horizon`, `-d --date`, `-q --search`, `-l --limit`, `-A --all`.
 
 ## Data model cheatsheet
 
-- **Space** — top-level container.
+- **Space** — top-level container. Read-only extras: `level` (the owner's plan:
+  `name`, `is_pro`), `tags` (each with `name` and `goals_counts`), and
+  `new_events_count` (others' events since the user last viewed its activity).
 - **Board** — belongs to a space (`space_id`), optional `layout`. `description`
-  is Markdown.
+  is Markdown. `public` means anyone with its URL can view it.
 - **Bucket** — belongs to a board (`board_id`), ordered via `sequence_no`.
 - **Goal** (also addressable as `tasks`, `todos`, or `items` — the exact
   semantics are up to the user) — belongs to a space (`space_id`) and
   optionally a bucket (`bucket_id`). Has a `horizon` of `day | week | month |
   quarter | year | decade | life`, an optional `date` (ISO `YYYY-MM-DD`), a
-  `checked` boolean, and a `color` from a fixed palette. `description` is
-  Markdown. Ordering is per-context: `horizon_sequence_no`,
-  `bucket_sequence_no`, `subgoal_sequence_no` (within the parent goal), and
+  `checked` boolean, a `public` boolean (viewable by anyone with its URL), and a
+  `color` from a fixed palette. `description` is Markdown.
+  Ordering is per-context: `horizon_sequence_no`, `bucket_sequence_no`,
+  `subgoal_sequence_no` (within the parent goal), and
   `assignee_sequence_no` (the Team section and Inbox) — settable on
   `goals create | update` via the matching `--*-sequence-no` flags.
 - **Comment** — Markdown text attached to a goal. Has `goal_id`, `description`
@@ -243,7 +270,8 @@ Short flags, consistent across every command:
 - **FolderGoal** — pivot row that places a goal into a folder with a
   `sequence_no`. Manage via `timestripe folders goals add | remove | update`.
 - **Membership** — links a user to a space with a `role` of
-  `OWNER | ADMIN | EDITOR | VIEWER`.
+  `OWNER | ADMIN | EDITOR | VIEWER`. Includes the member's `name`, `image`, and
+  `goals_counts` (`done` / `not_done` goals assigned to them in that space).
 
 Most fields are optional on read. IDs are strings.
 
@@ -273,6 +301,13 @@ timestripe users me --json
 
 # All goals in the current account, as one array
 timestripe goals list --all --json | jq '.items'
+
+# Everything still open on a board
+timestripe goals list --board-id brd_xyz --open --all --fields id,name,bucket_id --json
+
+# Who has the most open goals in a space
+timestripe memberships list --space-id spc_xyz --all --fields name,goals_counts --json \
+  | jq '.items | sort_by(-.goals_counts.not_done)'
 
 # Goals on the "week" horizon only
 timestripe goals list --horizon week --all --json | jq '.items'

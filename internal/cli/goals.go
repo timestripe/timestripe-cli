@@ -34,7 +34,7 @@ func newGoalsCmd() *cobra.Command {
 func newGoalsListCmd() *cobra.Command {
 	var (
 		f                                                   listFlags
-		assigneeID, bucketID, parentID, spaceID             string
+		assigneeID, boardID, bucketID, parentID, spaceID    string
 		color, search, sort, dateFrom, dateTo, updatedSince string
 		checked, open, done                                 bool
 		horizon                                             []string
@@ -91,7 +91,9 @@ func newGoalsListCmd() *cobra.Command {
 				p := &api.GoalsListParams{
 					Limit:        &limit,
 					Offset:       &offset,
+					Fields:       fieldsParam(cmd),
 					AssigneeId:   strFlag(cmd, "assignee-id", assigneeID),
+					BoardId:      strFlag(cmd, "board-id", boardID),
 					BucketId:     strFlag(cmd, "bucket-id", bucketID),
 					ParentId:     strFlag(cmd, "parent-id", parentID),
 					SpaceId:      strFlag(cmd, "space-id", spaceID),
@@ -124,6 +126,7 @@ func newGoalsListCmd() *cobra.Command {
 	}
 	addListFlags(cmd, &f)
 	cmd.Flags().StringVar(&assigneeID, "assignee-id", "", "filter by assignee ID (pass \"null\" for unassigned)")
+	cmd.Flags().StringVar(&boardID, "board-id", "", "filter by board ID, across all of its buckets")
 	cmd.Flags().StringVar(&bucketID, "bucket-id", "", "filter by bucket ID (pass \"null\" for no bucket)")
 	cmd.Flags().StringVar(&parentID, "parent-id", "", "filter by parent goal ID (pass \"null\" for top-level)")
 	cmd.Flags().StringVar(&spaceID, "space-id", "", "filter by space ID")
@@ -143,7 +146,7 @@ func newGoalsListCmd() *cobra.Command {
 	completeEnum(cmd, "horizon", enumHorizon, false)
 	completeEnum(cmd, "color", enumColor, false)
 	completeEnum(cmd, "sort", enumSortGoals, false)
-	return cmd
+	return withFields[api.Goal](cmd)
 }
 
 // checkedFilter maps --open/--done/--checked onto the checked query param.
@@ -164,7 +167,7 @@ func checkedFilter(cmd *cobra.Command, checked, open, done bool) *bool {
 }
 
 func newGoalsGetCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.Goal](&cobra.Command{
 		Use:   "get <id>",
 		Short: "Retrieve a goal by ID",
 		Args:  cobra.ExactArgs(1),
@@ -173,7 +176,7 @@ func newGoalsGetCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.GoalsRetrieveWithResponse(cmd.Context(), args[0])
+			resp, err := client.GoalsRetrieveWithResponse(cmd.Context(), args[0], &api.GoalsRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -182,14 +185,14 @@ func newGoalsGetCmd() *cobra.Command {
 			}
 			return renderOrFail(cmd, resp.JSON200, (&goalTabular{[]api.Goal{*resp.JSON200}}).build())
 		},
-	}
+	})
 }
 
 type goalFields struct {
 	file, name                                            string
 	spaceRef, bucketRef, assigneeRef, parentRef           string
 	description, horizon, color, date, startTime, endTime string
-	checked                                               bool
+	checked, public                                       bool
 
 	horizonSequenceNo, bucketSequenceNo   int
 	subgoalSequenceNo, assigneeSequenceNo int
@@ -209,6 +212,7 @@ func addGoalFields(cmd *cobra.Command, f *goalFields) {
 	cmd.Flags().StringVar(&f.startTime, "start-time", "", "start time of day (HH:MM, e.g. 09:00 or 9am), or none to clear")
 	cmd.Flags().StringVar(&f.endTime, "end-time", "", "end time of day (HH:MM, e.g. 17:30 or 5:30pm), or none to clear")
 	cmd.Flags().BoolVar(&f.checked, "checked", false, "whether the goal is checked/done")
+	cmd.Flags().BoolVar(&f.public, "public", false, "whether anyone with the goal's URL can view it")
 	cmd.Flags().IntVar(&f.horizonSequenceNo, "horizon-sequence-no", 0, "sort order within the horizon")
 	cmd.Flags().IntVar(&f.bucketSequenceNo, "bucket-sequence-no", 0, "sort order within the parent bucket")
 	cmd.Flags().IntVar(&f.subgoalSequenceNo, "subgoal-sequence-no", 0, "sort order among the parent goal's subgoals")
@@ -232,6 +236,7 @@ func (f *goalFields) build(cmd *cobra.Command, client *api.ClientWithResponses) 
 	ifChanged(cmd, "name", "name", f.name, body)
 	ifChanged(cmd, "description", "description", f.description, body)
 	ifChanged(cmd, "checked", "checked", f.checked, body)
+	ifChanged(cmd, "public", "public", f.public, body)
 	// horizon and color are nullable: "none" clears them.
 	nullableString(cmd, "horizon", "horizon", f.horizon, body)
 	nullableString(cmd, "color", "color", f.color, body)
@@ -324,7 +329,7 @@ func newGoalsCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.GoalsCreateWithBodyWithResponse(cmd.Context(), ct, r)
+			resp, err := client.GoalsCreateWithBodyWithResponse(cmd.Context(), &api.GoalsCreateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -335,7 +340,7 @@ func newGoalsCreateCmd() *cobra.Command {
 		},
 	}
 	addGoalFields(cmd, &f)
-	return cmd
+	return withFields[api.Goal](cmd)
 }
 
 func newGoalsUpdateCmd() *cobra.Command {
@@ -343,7 +348,11 @@ func newGoalsUpdateCmd() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "update <id>",
 		Short: "Partially update a goal (PATCH)",
-		Args:  cobra.ExactArgs(1),
+		Long: "Partially update a goal (PATCH).\n\n" +
+			"--space moves the goal to another space. Its bucket, parent, and assignee " +
+			"must be valid there: replace them or clear them with none in the same command.",
+		Example: "  timestripe goals update <id> --space Work --bucket none --parent none",
+		Args:    cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := newAPIClient(cmd.Context())
 			if err != nil {
@@ -357,7 +366,7 @@ func newGoalsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.GoalsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], ct, r)
+			resp, err := client.GoalsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], &api.GoalsPartialUpdateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -368,7 +377,7 @@ func newGoalsUpdateCmd() *cobra.Command {
 		},
 	}
 	addGoalFields(cmd, &f)
-	return cmd
+	return withFields[api.Goal](cmd)
 }
 
 func newGoalsAttachCmd() *cobra.Command {
@@ -388,7 +397,7 @@ func newGoalsAttachCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.GoalsAttachmentsCreateWithBodyWithResponse(cmd.Context(), args[0], ct, r)
+			resp, err := client.GoalsAttachmentsCreateWithBodyWithResponse(cmd.Context(), args[0], nil, ct, r)
 			if err != nil {
 				return err
 			}

@@ -33,6 +33,7 @@ func newMembershipsListCmd() *cobra.Command {
 				p := &api.MembershipsListParams{
 					Limit:   &limit,
 					Offset:  &offset,
+					Fields:  fieldsParam(cmd),
 					SpaceId: strFlag(cmd, "space-id", spaceID),
 					UserId:  strFlag(cmd, "user-id", userID),
 				}
@@ -57,11 +58,11 @@ func newMembershipsListCmd() *cobra.Command {
 	addListFlags(cmd, &f)
 	cmd.Flags().StringVar(&spaceID, "space-id", "", "filter by space ID")
 	cmd.Flags().StringVar(&userID, "user-id", "", "filter by user ID")
-	return cmd
+	return withFields[api.Membership](cmd)
 }
 
 func newMembershipsGetCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.Membership](&cobra.Command{
 		Use:   "get <id>",
 		Short: "Retrieve a membership by ID",
 		Args:  cobra.ExactArgs(1),
@@ -70,7 +71,7 @@ func newMembershipsGetCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.MembershipsRetrieveWithResponse(cmd.Context(), args[0])
+			resp, err := client.MembershipsRetrieveWithResponse(cmd.Context(), args[0], &api.MembershipsRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -79,20 +80,24 @@ func newMembershipsGetCmd() *cobra.Command {
 			}
 			return renderOrFail(cmd, resp.JSON200, (&membershipTabular{[]api.Membership{*resp.JSON200}}).build())
 		},
-	}
+	})
 }
 
 type membershipTabular struct{ Memberships []api.Membership }
 
 func (m *membershipTabular) build() *output.Tabular {
-	t := &output.Tabular{Headers: []string{"ID", "SPACE", "USER", "ROLE"}}
+	t := &output.Tabular{Headers: []string{"ID", "SPACE", "USER", "ROLE", "NAME", "NOT DONE", "DONE"}}
 	for _, mb := range m.Memberships {
 		role := ""
 		if mb.Role != nil {
 			role = string(*mb.Role)
 		}
+		var notDone, done string
+		if c := mb.GoalsCounts; c != nil {
+			notDone, done = ptrInt(&c.NotDone), ptrInt(&c.Done)
+		}
 		t.Rows = append(t.Rows, []string{
-			ptrStr(mb.Id), ptrStr(mb.SpaceId), ptrStr(mb.UserId), role,
+			ptrStr(mb.Id), ptrStr(mb.SpaceId), ptrStr(mb.UserId), role, ptrStr(mb.Name), notDone, done,
 		})
 	}
 	return t

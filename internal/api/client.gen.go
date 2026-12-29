@@ -266,11 +266,14 @@ type Board struct {
 
 	// Layout * `horizontal` - horizontal
 	// * `vertical` - vertical
-	Layout     *BoardLayout `json:"layout"`
-	Name       *string      `json:"name,omitempty"`
-	SequenceNo *int         `json:"sequence_no,omitempty"`
-	SpaceId    string       `json:"space_id"`
-	Url        *string      `json:"url,omitempty"`
+	Layout *BoardLayout `json:"layout"`
+	Name   *string      `json:"name,omitempty"`
+
+	// Public Whether the board is available to anyone with its URL.
+	Public     *bool   `json:"public,omitempty"`
+	SequenceNo *int    `json:"sequence_no,omitempty"`
+	SpaceId    string  `json:"space_id"`
+	Url        *string `json:"url,omitempty"`
 }
 
 // BoardLayout * `horizontal` - horizontal
@@ -435,7 +438,10 @@ type Goal struct {
 	Id                *string      `json:"id,omitempty"`
 	Name              *string      `json:"name,omitempty"`
 	ParentId          *string      `json:"parent_id"`
-	SpaceId           string       `json:"space_id"`
+
+	// Public Whether the goal is available to anyone with its URL.
+	Public  *bool  `json:"public,omitempty"`
+	SpaceId string `json:"space_id"`
 
 	// StartTime Time in 24-hour HH:MM format.
 	StartTime         *string `json:"start_time"`
@@ -460,6 +466,18 @@ type GoalColor string
 // * `life` - life
 type GoalHorizon string
 
+// GoalsCounts defines model for GoalsCounts.
+type GoalsCounts struct {
+	Done    int `json:"done"`
+	NotDone int `json:"not_done"`
+}
+
+// Level defines model for Level.
+type Level struct {
+	IsPro *bool  `json:"is_pro,omitempty"`
+	Name  string `json:"name"`
+}
+
 // MagicLink defines model for MagicLink.
 type MagicLink struct {
 	Id *string `json:"id,omitempty"`
@@ -480,7 +498,11 @@ type MagicLinkRole string
 
 // Membership defines model for Membership.
 type Membership struct {
-	Id *string `json:"id,omitempty"`
+	// GoalsCounts Goals assigned to the member in this space.
+	GoalsCounts *GoalsCounts `json:"goals_counts,omitempty"`
+	Id          *string      `json:"id,omitempty"`
+	Image       *string      `json:"image"`
+	Name        *string      `json:"name,omitempty"`
 
 	// Role * `OWNER` - Owner
 	// * `ADMIN` - Admin
@@ -589,11 +611,14 @@ type PatchedBoard struct {
 
 	// Layout * `horizontal` - horizontal
 	// * `vertical` - vertical
-	Layout     *PatchedBoardLayout `json:"layout"`
-	Name       *string             `json:"name,omitempty"`
-	SequenceNo *int                `json:"sequence_no,omitempty"`
-	SpaceId    *string             `json:"space_id,omitempty"`
-	Url        *string             `json:"url,omitempty"`
+	Layout *PatchedBoardLayout `json:"layout"`
+	Name   *string             `json:"name,omitempty"`
+
+	// Public Whether the board is available to anyone with its URL.
+	Public     *bool   `json:"public,omitempty"`
+	SequenceNo *int    `json:"sequence_no,omitempty"`
+	SpaceId    *string `json:"space_id,omitempty"`
+	Url        *string `json:"url,omitempty"`
 }
 
 // PatchedBoardLayout * `horizontal` - horizontal
@@ -686,7 +711,10 @@ type PatchedGoal struct {
 	Id                *string             `json:"id,omitempty"`
 	Name              *string             `json:"name,omitempty"`
 	ParentId          *string             `json:"parent_id"`
-	SpaceId           *string             `json:"space_id,omitempty"`
+
+	// Public Whether the goal is available to anyone with its URL.
+	Public  *bool   `json:"public,omitempty"`
+	SpaceId *string `json:"space_id,omitempty"`
 
 	// StartTime Time in 24-hour HH:MM format.
 	StartTime         *string `json:"start_time"`
@@ -715,18 +743,34 @@ type PatchedGoalHorizon string
 type PatchedSpace struct {
 	Id         *string      `json:"id,omitempty"`
 	Image      *string      `json:"image,omitempty"`
+	Level      *Level       `json:"level,omitempty"`
 	MagicLinks *[]MagicLink `json:"magic_links,omitempty"`
 	Name       *string      `json:"name,omitempty"`
-	Url        *string      `json:"url,omitempty"`
+
+	// NewEventsCount Events made by others since the current user last viewed the space's activity.
+	NewEventsCount *int    `json:"new_events_count"`
+	Tags           *[]Tag  `json:"tags,omitempty"`
+	Url            *string `json:"url,omitempty"`
 }
 
 // Space defines model for Space.
 type Space struct {
 	Id         *string      `json:"id,omitempty"`
 	Image      *string      `json:"image,omitempty"`
+	Level      *Level       `json:"level,omitempty"`
 	MagicLinks *[]MagicLink `json:"magic_links,omitempty"`
 	Name       *string      `json:"name,omitempty"`
-	Url        *string      `json:"url,omitempty"`
+
+	// NewEventsCount Events made by others since the current user last viewed the space's activity.
+	NewEventsCount *int    `json:"new_events_count"`
+	Tags           *[]Tag  `json:"tags,omitempty"`
+	Url            *string `json:"url,omitempty"`
+}
+
+// Tag defines model for Tag.
+type Tag struct {
+	GoalsCounts *GoalsCounts `json:"goals_counts,omitempty"`
+	Name        *string      `json:"name,omitempty"`
 }
 
 // User defines model for User.
@@ -744,6 +788,9 @@ type User struct {
 type BoardsListParams struct {
 	// Archived Filter by archived. Accepts `true` or `false`.
 	Archived *bool `form:"archived,omitempty" json:"archived,omitempty"`
+
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
 
 	// Limit Number of results to return per page.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
@@ -764,10 +811,37 @@ type BoardsListParams struct {
 // BoardsListParamsSort defines parameters for BoardsList.
 type BoardsListParamsSort string
 
+// BoardsCreateParams defines parameters for BoardsCreate.
+type BoardsCreateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// BoardsRetrieveParams defines parameters for BoardsRetrieve.
+type BoardsRetrieveParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// BoardsPartialUpdateParams defines parameters for BoardsPartialUpdate.
+type BoardsPartialUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// BoardsUpdateParams defines parameters for BoardsUpdate.
+type BoardsUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
 // BucketsListParams defines parameters for BucketsList.
 type BucketsListParams struct {
 	// BoardId Filter by board code.
 	BoardId *string `form:"board_id,omitempty" json:"board_id,omitempty"`
+
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
 
 	// Limit Number of results to return per page.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
@@ -785,6 +859,30 @@ type BucketsListParams struct {
 // BucketsListParamsSort defines parameters for BucketsList.
 type BucketsListParamsSort string
 
+// BucketsCreateParams defines parameters for BucketsCreate.
+type BucketsCreateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// BucketsRetrieveParams defines parameters for BucketsRetrieve.
+type BucketsRetrieveParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// BucketsPartialUpdateParams defines parameters for BucketsPartialUpdate.
+type BucketsPartialUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// BucketsUpdateParams defines parameters for BucketsUpdate.
+type BucketsUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
 // CommentsListParams defines parameters for CommentsList.
 type CommentsListParams struct {
 	// CreatedFrom Inclusive lower bound (>=) on created_datetime. ISO 8601 datetime.
@@ -792,6 +890,9 @@ type CommentsListParams struct {
 
 	// CreatedTo Exclusive upper bound (<) on created_datetime. ISO 8601 datetime.
 	CreatedTo *time.Time `form:"created_to,omitempty" json:"created_to,omitempty"`
+
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
 
 	// GoalId Filter by goal code.
 	GoalId *string `form:"goal_id,omitempty" json:"goal_id,omitempty"`
@@ -821,13 +922,46 @@ type CommentsListParams struct {
 // CommentsListParamsSort defines parameters for CommentsList.
 type CommentsListParamsSort string
 
+// CommentsCreateParams defines parameters for CommentsCreate.
+type CommentsCreateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// CommentsRetrieveParams defines parameters for CommentsRetrieve.
+type CommentsRetrieveParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// CommentsPartialUpdateParams defines parameters for CommentsPartialUpdate.
+type CommentsPartialUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// CommentsUpdateParams defines parameters for CommentsUpdate.
+type CommentsUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
 // CommentsAttachmentsCreateMultipartBody defines parameters for CommentsAttachmentsCreate.
 type CommentsAttachmentsCreateMultipartBody struct {
 	File openapi_types.File `json:"file"`
 }
 
+// CommentsAttachmentsCreateParams defines parameters for CommentsAttachmentsCreate.
+type CommentsAttachmentsCreateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
 // EventsListParams defines parameters for EventsList.
 type EventsListParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+
 	// From Inclusive lower bound (>=) on datetime. ISO 8601 datetime.
 	From *time.Time `form:"from,omitempty" json:"from,omitempty"`
 
@@ -862,8 +996,17 @@ type EventsListParamsSort string
 // EventsListParamsType defines parameters for EventsList.
 type EventsListParamsType string
 
+// EventsRetrieveParams defines parameters for EventsRetrieve.
+type EventsRetrieveParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
 // FolderGoalsListParams defines parameters for FolderGoalsList.
 type FolderGoalsListParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+
 	// FolderId Filter by folder code.
 	FolderId *string `form:"folder_id,omitempty" json:"folder_id,omitempty"`
 
@@ -883,8 +1026,35 @@ type FolderGoalsListParams struct {
 // FolderGoalsListParamsSort defines parameters for FolderGoalsList.
 type FolderGoalsListParamsSort string
 
+// FolderGoalsCreateParams defines parameters for FolderGoalsCreate.
+type FolderGoalsCreateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// FolderGoalsRetrieveParams defines parameters for FolderGoalsRetrieve.
+type FolderGoalsRetrieveParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// FolderGoalsPartialUpdateParams defines parameters for FolderGoalsPartialUpdate.
+type FolderGoalsPartialUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// FolderGoalsUpdateParams defines parameters for FolderGoalsUpdate.
+type FolderGoalsUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
 // FoldersListParams defines parameters for FoldersList.
 type FoldersListParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+
 	// IsPrivate Filter by is_private. Accepts `true` or `false`.
 	IsPrivate *bool `form:"is_private,omitempty" json:"is_private,omitempty"`
 
@@ -907,10 +1077,37 @@ type FoldersListParams struct {
 // FoldersListParamsSort defines parameters for FoldersList.
 type FoldersListParamsSort string
 
+// FoldersCreateParams defines parameters for FoldersCreate.
+type FoldersCreateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// FoldersRetrieveParams defines parameters for FoldersRetrieve.
+type FoldersRetrieveParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// FoldersPartialUpdateParams defines parameters for FoldersPartialUpdate.
+type FoldersPartialUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// FoldersUpdateParams defines parameters for FoldersUpdate.
+type FoldersUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
 // GoalsListParams defines parameters for GoalsList.
 type GoalsListParams struct {
 	// AssigneeId Filter by assignee code. Pass `null` to match items where this field is unset.
 	AssigneeId *string `form:"assignee_id,omitempty" json:"assignee_id,omitempty"`
+
+	// BoardId Filter by bucket__board code.
+	BoardId *string `form:"board_id,omitempty" json:"board_id,omitempty"`
 
 	// BucketId Filter by bucket code. Pass `null` to match items where this field is unset.
 	BucketId *string `form:"bucket_id,omitempty" json:"bucket_id,omitempty"`
@@ -926,6 +1123,9 @@ type GoalsListParams struct {
 
 	// DateTo Inclusive upper bound (<=) on due_date. ISO 8601 date (YYYY-MM-DD).
 	DateTo *openapi_types.Date `form:"date_to,omitempty" json:"date_to,omitempty"`
+
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
 
 	// Horizon Repeat the parameter for OR semantics (e.g. `?horizon=day&horizon=year`).
 	Horizon *[]GoalsListParamsHorizon `form:"horizon,omitempty" json:"horizon,omitempty"`
@@ -961,13 +1161,46 @@ type GoalsListParamsHorizon string
 // GoalsListParamsSort defines parameters for GoalsList.
 type GoalsListParamsSort string
 
+// GoalsCreateParams defines parameters for GoalsCreate.
+type GoalsCreateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// GoalsRetrieveParams defines parameters for GoalsRetrieve.
+type GoalsRetrieveParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// GoalsPartialUpdateParams defines parameters for GoalsPartialUpdate.
+type GoalsPartialUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// GoalsUpdateParams defines parameters for GoalsUpdate.
+type GoalsUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
 // GoalsAttachmentsCreateMultipartBody defines parameters for GoalsAttachmentsCreate.
 type GoalsAttachmentsCreateMultipartBody struct {
 	File openapi_types.File `json:"file"`
 }
 
+// GoalsAttachmentsCreateParams defines parameters for GoalsAttachmentsCreate.
+type GoalsAttachmentsCreateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
 // MembershipsListParams defines parameters for MembershipsList.
 type MembershipsListParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+
 	// Limit Number of results to return per page.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
@@ -981,8 +1214,17 @@ type MembershipsListParams struct {
 	UserId *string `form:"user_id,omitempty" json:"user_id,omitempty"`
 }
 
+// MembershipsRetrieveParams defines parameters for MembershipsRetrieve.
+type MembershipsRetrieveParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
 // SpacesListParams defines parameters for SpacesList.
 type SpacesListParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+
 	// Limit Number of results to return per page.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 
@@ -993,10 +1235,37 @@ type SpacesListParams struct {
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
 }
 
+// SpacesCreateParams defines parameters for SpacesCreate.
+type SpacesCreateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// SpacesRetrieveParams defines parameters for SpacesRetrieve.
+type SpacesRetrieveParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// SpacesPartialUpdateParams defines parameters for SpacesPartialUpdate.
+type SpacesPartialUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// SpacesUpdateParams defines parameters for SpacesUpdate.
+type SpacesUpdateParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
 // UsersListParams defines parameters for UsersList.
 type UsersListParams struct {
 	// Email Exact match on email.
 	Email *string `form:"email,omitempty" json:"email,omitempty"`
+
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
 
 	// Limit Number of results to return per page.
 	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
@@ -1006,6 +1275,18 @@ type UsersListParams struct {
 
 	// Search Case-insensitive token search over: first_name, last_name, email.
 	Search *string `form:"search,omitempty" json:"search,omitempty"`
+}
+
+// UsersMeRetrieveParams defines parameters for UsersMeRetrieve.
+type UsersMeRetrieveParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
+}
+
+// UsersRetrieveParams defines parameters for UsersRetrieve.
+type UsersRetrieveParams struct {
+	// Fields Comma-separated top-level fields to return. Omit for all fields.
+	Fields *string `form:"fields,omitempty" json:"fields,omitempty"`
 }
 
 // BoardsCreateJSONRequestBody defines body for BoardsCreate for application/json ContentType.
@@ -1280,238 +1561,238 @@ type ClientInterface interface {
 	BoardsList(ctx context.Context, params *BoardsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BoardsCreateWithBody request with any body
-	BoardsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BoardsCreateWithBody(ctx context.Context, params *BoardsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BoardsCreate(ctx context.Context, body BoardsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BoardsCreate(ctx context.Context, params *BoardsCreateParams, body BoardsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BoardsCreateWithFormdataBody(ctx context.Context, body BoardsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BoardsCreateWithFormdataBody(ctx context.Context, params *BoardsCreateParams, body BoardsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BoardsDestroy request
 	BoardsDestroy(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BoardsRetrieve request
-	BoardsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BoardsRetrieve(ctx context.Context, id string, params *BoardsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BoardsPartialUpdateWithBody request with any body
-	BoardsPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BoardsPartialUpdateWithBody(ctx context.Context, id string, params *BoardsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BoardsPartialUpdate(ctx context.Context, id string, body BoardsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BoardsPartialUpdate(ctx context.Context, id string, params *BoardsPartialUpdateParams, body BoardsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BoardsPartialUpdateWithFormdataBody(ctx context.Context, id string, body BoardsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BoardsPartialUpdateWithFormdataBody(ctx context.Context, id string, params *BoardsPartialUpdateParams, body BoardsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BoardsUpdateWithBody request with any body
-	BoardsUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BoardsUpdateWithBody(ctx context.Context, id string, params *BoardsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BoardsUpdate(ctx context.Context, id string, body BoardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BoardsUpdate(ctx context.Context, id string, params *BoardsUpdateParams, body BoardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BoardsUpdateWithFormdataBody(ctx context.Context, id string, body BoardsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BoardsUpdateWithFormdataBody(ctx context.Context, id string, params *BoardsUpdateParams, body BoardsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BucketsList request
 	BucketsList(ctx context.Context, params *BucketsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BucketsCreateWithBody request with any body
-	BucketsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BucketsCreateWithBody(ctx context.Context, params *BucketsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BucketsCreate(ctx context.Context, body BucketsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BucketsCreate(ctx context.Context, params *BucketsCreateParams, body BucketsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BucketsCreateWithFormdataBody(ctx context.Context, body BucketsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BucketsCreateWithFormdataBody(ctx context.Context, params *BucketsCreateParams, body BucketsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BucketsDestroy request
 	BucketsDestroy(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BucketsRetrieve request
-	BucketsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BucketsRetrieve(ctx context.Context, id string, params *BucketsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BucketsPartialUpdateWithBody request with any body
-	BucketsPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BucketsPartialUpdateWithBody(ctx context.Context, id string, params *BucketsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BucketsPartialUpdate(ctx context.Context, id string, body BucketsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BucketsPartialUpdate(ctx context.Context, id string, params *BucketsPartialUpdateParams, body BucketsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BucketsPartialUpdateWithFormdataBody(ctx context.Context, id string, body BucketsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BucketsPartialUpdateWithFormdataBody(ctx context.Context, id string, params *BucketsPartialUpdateParams, body BucketsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// BucketsUpdateWithBody request with any body
-	BucketsUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BucketsUpdateWithBody(ctx context.Context, id string, params *BucketsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BucketsUpdate(ctx context.Context, id string, body BucketsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BucketsUpdate(ctx context.Context, id string, params *BucketsUpdateParams, body BucketsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	BucketsUpdateWithFormdataBody(ctx context.Context, id string, body BucketsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	BucketsUpdateWithFormdataBody(ctx context.Context, id string, params *BucketsUpdateParams, body BucketsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CommentsList request
 	CommentsList(ctx context.Context, params *CommentsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CommentsCreateWithBody request with any body
-	CommentsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CommentsCreateWithBody(ctx context.Context, params *CommentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	CommentsCreate(ctx context.Context, body CommentsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CommentsCreate(ctx context.Context, params *CommentsCreateParams, body CommentsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	CommentsCreateWithFormdataBody(ctx context.Context, body CommentsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CommentsCreateWithFormdataBody(ctx context.Context, params *CommentsCreateParams, body CommentsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CommentsDestroy request
 	CommentsDestroy(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CommentsRetrieve request
-	CommentsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CommentsRetrieve(ctx context.Context, id string, params *CommentsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CommentsPartialUpdateWithBody request with any body
-	CommentsPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CommentsPartialUpdateWithBody(ctx context.Context, id string, params *CommentsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	CommentsPartialUpdate(ctx context.Context, id string, body CommentsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CommentsPartialUpdate(ctx context.Context, id string, params *CommentsPartialUpdateParams, body CommentsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	CommentsPartialUpdateWithFormdataBody(ctx context.Context, id string, body CommentsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CommentsPartialUpdateWithFormdataBody(ctx context.Context, id string, params *CommentsPartialUpdateParams, body CommentsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CommentsUpdateWithBody request with any body
-	CommentsUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CommentsUpdateWithBody(ctx context.Context, id string, params *CommentsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	CommentsUpdate(ctx context.Context, id string, body CommentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CommentsUpdate(ctx context.Context, id string, params *CommentsUpdateParams, body CommentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	CommentsUpdateWithFormdataBody(ctx context.Context, id string, body CommentsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CommentsUpdateWithFormdataBody(ctx context.Context, id string, params *CommentsUpdateParams, body CommentsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// CommentsAttachmentsCreateWithBody request with any body
-	CommentsAttachmentsCreateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	CommentsAttachmentsCreateWithBody(ctx context.Context, id string, params *CommentsAttachmentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// EventsList request
 	EventsList(ctx context.Context, params *EventsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// EventsRetrieve request
-	EventsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	EventsRetrieve(ctx context.Context, id string, params *EventsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FolderGoalsList request
 	FolderGoalsList(ctx context.Context, params *FolderGoalsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FolderGoalsCreateWithBody request with any body
-	FolderGoalsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FolderGoalsCreateWithBody(ctx context.Context, params *FolderGoalsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FolderGoalsCreate(ctx context.Context, body FolderGoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FolderGoalsCreate(ctx context.Context, params *FolderGoalsCreateParams, body FolderGoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FolderGoalsCreateWithFormdataBody(ctx context.Context, body FolderGoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FolderGoalsCreateWithFormdataBody(ctx context.Context, params *FolderGoalsCreateParams, body FolderGoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FolderGoalsDestroy request
 	FolderGoalsDestroy(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FolderGoalsRetrieve request
-	FolderGoalsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FolderGoalsRetrieve(ctx context.Context, id string, params *FolderGoalsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FolderGoalsPartialUpdateWithBody request with any body
-	FolderGoalsPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FolderGoalsPartialUpdateWithBody(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FolderGoalsPartialUpdate(ctx context.Context, id string, body FolderGoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FolderGoalsPartialUpdate(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, body FolderGoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FolderGoalsPartialUpdateWithFormdataBody(ctx context.Context, id string, body FolderGoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FolderGoalsPartialUpdateWithFormdataBody(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, body FolderGoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FolderGoalsUpdateWithBody request with any body
-	FolderGoalsUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FolderGoalsUpdateWithBody(ctx context.Context, id string, params *FolderGoalsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FolderGoalsUpdate(ctx context.Context, id string, body FolderGoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FolderGoalsUpdate(ctx context.Context, id string, params *FolderGoalsUpdateParams, body FolderGoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FolderGoalsUpdateWithFormdataBody(ctx context.Context, id string, body FolderGoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FolderGoalsUpdateWithFormdataBody(ctx context.Context, id string, params *FolderGoalsUpdateParams, body FolderGoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FoldersList request
 	FoldersList(ctx context.Context, params *FoldersListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FoldersCreateWithBody request with any body
-	FoldersCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FoldersCreateWithBody(ctx context.Context, params *FoldersCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FoldersCreate(ctx context.Context, body FoldersCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FoldersCreate(ctx context.Context, params *FoldersCreateParams, body FoldersCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FoldersCreateWithFormdataBody(ctx context.Context, body FoldersCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FoldersCreateWithFormdataBody(ctx context.Context, params *FoldersCreateParams, body FoldersCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FoldersDestroy request
 	FoldersDestroy(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FoldersRetrieve request
-	FoldersRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FoldersRetrieve(ctx context.Context, id string, params *FoldersRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FoldersPartialUpdateWithBody request with any body
-	FoldersPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FoldersPartialUpdateWithBody(ctx context.Context, id string, params *FoldersPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FoldersPartialUpdate(ctx context.Context, id string, body FoldersPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FoldersPartialUpdate(ctx context.Context, id string, params *FoldersPartialUpdateParams, body FoldersPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FoldersPartialUpdateWithFormdataBody(ctx context.Context, id string, body FoldersPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FoldersPartialUpdateWithFormdataBody(ctx context.Context, id string, params *FoldersPartialUpdateParams, body FoldersPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// FoldersUpdateWithBody request with any body
-	FoldersUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FoldersUpdateWithBody(ctx context.Context, id string, params *FoldersUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FoldersUpdate(ctx context.Context, id string, body FoldersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FoldersUpdate(ctx context.Context, id string, params *FoldersUpdateParams, body FoldersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	FoldersUpdateWithFormdataBody(ctx context.Context, id string, body FoldersUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	FoldersUpdateWithFormdataBody(ctx context.Context, id string, params *FoldersUpdateParams, body FoldersUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GoalsList request
 	GoalsList(ctx context.Context, params *GoalsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GoalsCreateWithBody request with any body
-	GoalsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GoalsCreateWithBody(ctx context.Context, params *GoalsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	GoalsCreate(ctx context.Context, body GoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GoalsCreate(ctx context.Context, params *GoalsCreateParams, body GoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	GoalsCreateWithFormdataBody(ctx context.Context, body GoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GoalsCreateWithFormdataBody(ctx context.Context, params *GoalsCreateParams, body GoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GoalsDestroy request
 	GoalsDestroy(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GoalsRetrieve request
-	GoalsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GoalsRetrieve(ctx context.Context, id string, params *GoalsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GoalsPartialUpdateWithBody request with any body
-	GoalsPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GoalsPartialUpdateWithBody(ctx context.Context, id string, params *GoalsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	GoalsPartialUpdate(ctx context.Context, id string, body GoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GoalsPartialUpdate(ctx context.Context, id string, params *GoalsPartialUpdateParams, body GoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	GoalsPartialUpdateWithFormdataBody(ctx context.Context, id string, body GoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GoalsPartialUpdateWithFormdataBody(ctx context.Context, id string, params *GoalsPartialUpdateParams, body GoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GoalsUpdateWithBody request with any body
-	GoalsUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GoalsUpdateWithBody(ctx context.Context, id string, params *GoalsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	GoalsUpdate(ctx context.Context, id string, body GoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GoalsUpdate(ctx context.Context, id string, params *GoalsUpdateParams, body GoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	GoalsUpdateWithFormdataBody(ctx context.Context, id string, body GoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GoalsUpdateWithFormdataBody(ctx context.Context, id string, params *GoalsUpdateParams, body GoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// GoalsAttachmentsCreateWithBody request with any body
-	GoalsAttachmentsCreateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	GoalsAttachmentsCreateWithBody(ctx context.Context, id string, params *GoalsAttachmentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// MembershipsList request
 	MembershipsList(ctx context.Context, params *MembershipsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// MembershipsRetrieve request
-	MembershipsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	MembershipsRetrieve(ctx context.Context, id string, params *MembershipsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SpacesList request
 	SpacesList(ctx context.Context, params *SpacesListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SpacesCreateWithBody request with any body
-	SpacesCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SpacesCreateWithBody(ctx context.Context, params *SpacesCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	SpacesCreate(ctx context.Context, body SpacesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SpacesCreate(ctx context.Context, params *SpacesCreateParams, body SpacesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	SpacesCreateWithFormdataBody(ctx context.Context, body SpacesCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SpacesCreateWithFormdataBody(ctx context.Context, params *SpacesCreateParams, body SpacesCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SpacesDestroy request
 	SpacesDestroy(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SpacesRetrieve request
-	SpacesRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SpacesRetrieve(ctx context.Context, id string, params *SpacesRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SpacesPartialUpdateWithBody request with any body
-	SpacesPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SpacesPartialUpdateWithBody(ctx context.Context, id string, params *SpacesPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	SpacesPartialUpdate(ctx context.Context, id string, body SpacesPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SpacesPartialUpdate(ctx context.Context, id string, params *SpacesPartialUpdateParams, body SpacesPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	SpacesPartialUpdateWithFormdataBody(ctx context.Context, id string, body SpacesPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SpacesPartialUpdateWithFormdataBody(ctx context.Context, id string, params *SpacesPartialUpdateParams, body SpacesPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// SpacesUpdateWithBody request with any body
-	SpacesUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SpacesUpdateWithBody(ctx context.Context, id string, params *SpacesUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	SpacesUpdate(ctx context.Context, id string, body SpacesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SpacesUpdate(ctx context.Context, id string, params *SpacesUpdateParams, body SpacesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
-	SpacesUpdateWithFormdataBody(ctx context.Context, id string, body SpacesUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+	SpacesUpdateWithFormdataBody(ctx context.Context, id string, params *SpacesUpdateParams, body SpacesUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UsersList request
 	UsersList(ctx context.Context, params *UsersListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UsersMeRetrieve request
-	UsersMeRetrieve(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UsersMeRetrieve(ctx context.Context, params *UsersMeRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// UsersRetrieve request
-	UsersRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error)
+	UsersRetrieve(ctx context.Context, id string, params *UsersRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 }
 
 func (c *Client) BoardsList(ctx context.Context, params *BoardsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
@@ -1526,8 +1807,8 @@ func (c *Client) BoardsList(ctx context.Context, params *BoardsListParams, reqEd
 	return c.Client.Do(req)
 }
 
-func (c *Client) BoardsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBoardsCreateRequestWithBody(c.Server, contentType, body)
+func (c *Client) BoardsCreateWithBody(ctx context.Context, params *BoardsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoardsCreateRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1538,8 +1819,8 @@ func (c *Client) BoardsCreateWithBody(ctx context.Context, contentType string, b
 	return c.Client.Do(req)
 }
 
-func (c *Client) BoardsCreate(ctx context.Context, body BoardsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBoardsCreateRequest(c.Server, body)
+func (c *Client) BoardsCreate(ctx context.Context, params *BoardsCreateParams, body BoardsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoardsCreateRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1550,8 +1831,8 @@ func (c *Client) BoardsCreate(ctx context.Context, body BoardsCreateJSONRequestB
 	return c.Client.Do(req)
 }
 
-func (c *Client) BoardsCreateWithFormdataBody(ctx context.Context, body BoardsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBoardsCreateRequestWithFormdataBody(c.Server, body)
+func (c *Client) BoardsCreateWithFormdataBody(ctx context.Context, params *BoardsCreateParams, body BoardsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoardsCreateRequestWithFormdataBody(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1574,8 +1855,8 @@ func (c *Client) BoardsDestroy(ctx context.Context, id string, reqEditors ...Req
 	return c.Client.Do(req)
 }
 
-func (c *Client) BoardsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBoardsRetrieveRequest(c.Server, id)
+func (c *Client) BoardsRetrieve(ctx context.Context, id string, params *BoardsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoardsRetrieveRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -1586,8 +1867,8 @@ func (c *Client) BoardsRetrieve(ctx context.Context, id string, reqEditors ...Re
 	return c.Client.Do(req)
 }
 
-func (c *Client) BoardsPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBoardsPartialUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) BoardsPartialUpdateWithBody(ctx context.Context, id string, params *BoardsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoardsPartialUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1598,8 +1879,8 @@ func (c *Client) BoardsPartialUpdateWithBody(ctx context.Context, id string, con
 	return c.Client.Do(req)
 }
 
-func (c *Client) BoardsPartialUpdate(ctx context.Context, id string, body BoardsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBoardsPartialUpdateRequest(c.Server, id, body)
+func (c *Client) BoardsPartialUpdate(ctx context.Context, id string, params *BoardsPartialUpdateParams, body BoardsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoardsPartialUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1610,8 +1891,8 @@ func (c *Client) BoardsPartialUpdate(ctx context.Context, id string, body Boards
 	return c.Client.Do(req)
 }
 
-func (c *Client) BoardsPartialUpdateWithFormdataBody(ctx context.Context, id string, body BoardsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBoardsPartialUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) BoardsPartialUpdateWithFormdataBody(ctx context.Context, id string, params *BoardsPartialUpdateParams, body BoardsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoardsPartialUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1622,8 +1903,8 @@ func (c *Client) BoardsPartialUpdateWithFormdataBody(ctx context.Context, id str
 	return c.Client.Do(req)
 }
 
-func (c *Client) BoardsUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBoardsUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) BoardsUpdateWithBody(ctx context.Context, id string, params *BoardsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoardsUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1634,8 +1915,8 @@ func (c *Client) BoardsUpdateWithBody(ctx context.Context, id string, contentTyp
 	return c.Client.Do(req)
 }
 
-func (c *Client) BoardsUpdate(ctx context.Context, id string, body BoardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBoardsUpdateRequest(c.Server, id, body)
+func (c *Client) BoardsUpdate(ctx context.Context, id string, params *BoardsUpdateParams, body BoardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoardsUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1646,8 +1927,8 @@ func (c *Client) BoardsUpdate(ctx context.Context, id string, body BoardsUpdateJ
 	return c.Client.Do(req)
 }
 
-func (c *Client) BoardsUpdateWithFormdataBody(ctx context.Context, id string, body BoardsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBoardsUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) BoardsUpdateWithFormdataBody(ctx context.Context, id string, params *BoardsUpdateParams, body BoardsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBoardsUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1670,8 +1951,8 @@ func (c *Client) BucketsList(ctx context.Context, params *BucketsListParams, req
 	return c.Client.Do(req)
 }
 
-func (c *Client) BucketsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBucketsCreateRequestWithBody(c.Server, contentType, body)
+func (c *Client) BucketsCreateWithBody(ctx context.Context, params *BucketsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBucketsCreateRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1682,8 +1963,8 @@ func (c *Client) BucketsCreateWithBody(ctx context.Context, contentType string, 
 	return c.Client.Do(req)
 }
 
-func (c *Client) BucketsCreate(ctx context.Context, body BucketsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBucketsCreateRequest(c.Server, body)
+func (c *Client) BucketsCreate(ctx context.Context, params *BucketsCreateParams, body BucketsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBucketsCreateRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1694,8 +1975,8 @@ func (c *Client) BucketsCreate(ctx context.Context, body BucketsCreateJSONReques
 	return c.Client.Do(req)
 }
 
-func (c *Client) BucketsCreateWithFormdataBody(ctx context.Context, body BucketsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBucketsCreateRequestWithFormdataBody(c.Server, body)
+func (c *Client) BucketsCreateWithFormdataBody(ctx context.Context, params *BucketsCreateParams, body BucketsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBucketsCreateRequestWithFormdataBody(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1718,8 +1999,8 @@ func (c *Client) BucketsDestroy(ctx context.Context, id string, reqEditors ...Re
 	return c.Client.Do(req)
 }
 
-func (c *Client) BucketsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBucketsRetrieveRequest(c.Server, id)
+func (c *Client) BucketsRetrieve(ctx context.Context, id string, params *BucketsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBucketsRetrieveRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -1730,8 +2011,8 @@ func (c *Client) BucketsRetrieve(ctx context.Context, id string, reqEditors ...R
 	return c.Client.Do(req)
 }
 
-func (c *Client) BucketsPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBucketsPartialUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) BucketsPartialUpdateWithBody(ctx context.Context, id string, params *BucketsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBucketsPartialUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1742,8 +2023,8 @@ func (c *Client) BucketsPartialUpdateWithBody(ctx context.Context, id string, co
 	return c.Client.Do(req)
 }
 
-func (c *Client) BucketsPartialUpdate(ctx context.Context, id string, body BucketsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBucketsPartialUpdateRequest(c.Server, id, body)
+func (c *Client) BucketsPartialUpdate(ctx context.Context, id string, params *BucketsPartialUpdateParams, body BucketsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBucketsPartialUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1754,8 +2035,8 @@ func (c *Client) BucketsPartialUpdate(ctx context.Context, id string, body Bucke
 	return c.Client.Do(req)
 }
 
-func (c *Client) BucketsPartialUpdateWithFormdataBody(ctx context.Context, id string, body BucketsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBucketsPartialUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) BucketsPartialUpdateWithFormdataBody(ctx context.Context, id string, params *BucketsPartialUpdateParams, body BucketsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBucketsPartialUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1766,8 +2047,8 @@ func (c *Client) BucketsPartialUpdateWithFormdataBody(ctx context.Context, id st
 	return c.Client.Do(req)
 }
 
-func (c *Client) BucketsUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBucketsUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) BucketsUpdateWithBody(ctx context.Context, id string, params *BucketsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBucketsUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1778,8 +2059,8 @@ func (c *Client) BucketsUpdateWithBody(ctx context.Context, id string, contentTy
 	return c.Client.Do(req)
 }
 
-func (c *Client) BucketsUpdate(ctx context.Context, id string, body BucketsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBucketsUpdateRequest(c.Server, id, body)
+func (c *Client) BucketsUpdate(ctx context.Context, id string, params *BucketsUpdateParams, body BucketsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBucketsUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1790,8 +2071,8 @@ func (c *Client) BucketsUpdate(ctx context.Context, id string, body BucketsUpdat
 	return c.Client.Do(req)
 }
 
-func (c *Client) BucketsUpdateWithFormdataBody(ctx context.Context, id string, body BucketsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewBucketsUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) BucketsUpdateWithFormdataBody(ctx context.Context, id string, params *BucketsUpdateParams, body BucketsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewBucketsUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1814,8 +2095,8 @@ func (c *Client) CommentsList(ctx context.Context, params *CommentsListParams, r
 	return c.Client.Do(req)
 }
 
-func (c *Client) CommentsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCommentsCreateRequestWithBody(c.Server, contentType, body)
+func (c *Client) CommentsCreateWithBody(ctx context.Context, params *CommentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCommentsCreateRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1826,8 +2107,8 @@ func (c *Client) CommentsCreateWithBody(ctx context.Context, contentType string,
 	return c.Client.Do(req)
 }
 
-func (c *Client) CommentsCreate(ctx context.Context, body CommentsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCommentsCreateRequest(c.Server, body)
+func (c *Client) CommentsCreate(ctx context.Context, params *CommentsCreateParams, body CommentsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCommentsCreateRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1838,8 +2119,8 @@ func (c *Client) CommentsCreate(ctx context.Context, body CommentsCreateJSONRequ
 	return c.Client.Do(req)
 }
 
-func (c *Client) CommentsCreateWithFormdataBody(ctx context.Context, body CommentsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCommentsCreateRequestWithFormdataBody(c.Server, body)
+func (c *Client) CommentsCreateWithFormdataBody(ctx context.Context, params *CommentsCreateParams, body CommentsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCommentsCreateRequestWithFormdataBody(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1862,8 +2143,8 @@ func (c *Client) CommentsDestroy(ctx context.Context, id string, reqEditors ...R
 	return c.Client.Do(req)
 }
 
-func (c *Client) CommentsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCommentsRetrieveRequest(c.Server, id)
+func (c *Client) CommentsRetrieve(ctx context.Context, id string, params *CommentsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCommentsRetrieveRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -1874,8 +2155,8 @@ func (c *Client) CommentsRetrieve(ctx context.Context, id string, reqEditors ...
 	return c.Client.Do(req)
 }
 
-func (c *Client) CommentsPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCommentsPartialUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) CommentsPartialUpdateWithBody(ctx context.Context, id string, params *CommentsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCommentsPartialUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1886,8 +2167,8 @@ func (c *Client) CommentsPartialUpdateWithBody(ctx context.Context, id string, c
 	return c.Client.Do(req)
 }
 
-func (c *Client) CommentsPartialUpdate(ctx context.Context, id string, body CommentsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCommentsPartialUpdateRequest(c.Server, id, body)
+func (c *Client) CommentsPartialUpdate(ctx context.Context, id string, params *CommentsPartialUpdateParams, body CommentsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCommentsPartialUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1898,8 +2179,8 @@ func (c *Client) CommentsPartialUpdate(ctx context.Context, id string, body Comm
 	return c.Client.Do(req)
 }
 
-func (c *Client) CommentsPartialUpdateWithFormdataBody(ctx context.Context, id string, body CommentsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCommentsPartialUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) CommentsPartialUpdateWithFormdataBody(ctx context.Context, id string, params *CommentsPartialUpdateParams, body CommentsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCommentsPartialUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1910,8 +2191,8 @@ func (c *Client) CommentsPartialUpdateWithFormdataBody(ctx context.Context, id s
 	return c.Client.Do(req)
 }
 
-func (c *Client) CommentsUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCommentsUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) CommentsUpdateWithBody(ctx context.Context, id string, params *CommentsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCommentsUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1922,8 +2203,8 @@ func (c *Client) CommentsUpdateWithBody(ctx context.Context, id string, contentT
 	return c.Client.Do(req)
 }
 
-func (c *Client) CommentsUpdate(ctx context.Context, id string, body CommentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCommentsUpdateRequest(c.Server, id, body)
+func (c *Client) CommentsUpdate(ctx context.Context, id string, params *CommentsUpdateParams, body CommentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCommentsUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1934,8 +2215,8 @@ func (c *Client) CommentsUpdate(ctx context.Context, id string, body CommentsUpd
 	return c.Client.Do(req)
 }
 
-func (c *Client) CommentsUpdateWithFormdataBody(ctx context.Context, id string, body CommentsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCommentsUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) CommentsUpdateWithFormdataBody(ctx context.Context, id string, params *CommentsUpdateParams, body CommentsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCommentsUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1946,8 +2227,8 @@ func (c *Client) CommentsUpdateWithFormdataBody(ctx context.Context, id string, 
 	return c.Client.Do(req)
 }
 
-func (c *Client) CommentsAttachmentsCreateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewCommentsAttachmentsCreateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) CommentsAttachmentsCreateWithBody(ctx context.Context, id string, params *CommentsAttachmentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewCommentsAttachmentsCreateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -1970,8 +2251,8 @@ func (c *Client) EventsList(ctx context.Context, params *EventsListParams, reqEd
 	return c.Client.Do(req)
 }
 
-func (c *Client) EventsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewEventsRetrieveRequest(c.Server, id)
+func (c *Client) EventsRetrieve(ctx context.Context, id string, params *EventsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewEventsRetrieveRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -1994,8 +2275,8 @@ func (c *Client) FolderGoalsList(ctx context.Context, params *FolderGoalsListPar
 	return c.Client.Do(req)
 }
 
-func (c *Client) FolderGoalsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFolderGoalsCreateRequestWithBody(c.Server, contentType, body)
+func (c *Client) FolderGoalsCreateWithBody(ctx context.Context, params *FolderGoalsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFolderGoalsCreateRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2006,8 +2287,8 @@ func (c *Client) FolderGoalsCreateWithBody(ctx context.Context, contentType stri
 	return c.Client.Do(req)
 }
 
-func (c *Client) FolderGoalsCreate(ctx context.Context, body FolderGoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFolderGoalsCreateRequest(c.Server, body)
+func (c *Client) FolderGoalsCreate(ctx context.Context, params *FolderGoalsCreateParams, body FolderGoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFolderGoalsCreateRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2018,8 +2299,8 @@ func (c *Client) FolderGoalsCreate(ctx context.Context, body FolderGoalsCreateJS
 	return c.Client.Do(req)
 }
 
-func (c *Client) FolderGoalsCreateWithFormdataBody(ctx context.Context, body FolderGoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFolderGoalsCreateRequestWithFormdataBody(c.Server, body)
+func (c *Client) FolderGoalsCreateWithFormdataBody(ctx context.Context, params *FolderGoalsCreateParams, body FolderGoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFolderGoalsCreateRequestWithFormdataBody(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2042,8 +2323,8 @@ func (c *Client) FolderGoalsDestroy(ctx context.Context, id string, reqEditors .
 	return c.Client.Do(req)
 }
 
-func (c *Client) FolderGoalsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFolderGoalsRetrieveRequest(c.Server, id)
+func (c *Client) FolderGoalsRetrieve(ctx context.Context, id string, params *FolderGoalsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFolderGoalsRetrieveRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2054,8 +2335,8 @@ func (c *Client) FolderGoalsRetrieve(ctx context.Context, id string, reqEditors 
 	return c.Client.Do(req)
 }
 
-func (c *Client) FolderGoalsPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFolderGoalsPartialUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) FolderGoalsPartialUpdateWithBody(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFolderGoalsPartialUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2066,8 +2347,8 @@ func (c *Client) FolderGoalsPartialUpdateWithBody(ctx context.Context, id string
 	return c.Client.Do(req)
 }
 
-func (c *Client) FolderGoalsPartialUpdate(ctx context.Context, id string, body FolderGoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFolderGoalsPartialUpdateRequest(c.Server, id, body)
+func (c *Client) FolderGoalsPartialUpdate(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, body FolderGoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFolderGoalsPartialUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2078,8 +2359,8 @@ func (c *Client) FolderGoalsPartialUpdate(ctx context.Context, id string, body F
 	return c.Client.Do(req)
 }
 
-func (c *Client) FolderGoalsPartialUpdateWithFormdataBody(ctx context.Context, id string, body FolderGoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFolderGoalsPartialUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) FolderGoalsPartialUpdateWithFormdataBody(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, body FolderGoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFolderGoalsPartialUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2090,8 +2371,8 @@ func (c *Client) FolderGoalsPartialUpdateWithFormdataBody(ctx context.Context, i
 	return c.Client.Do(req)
 }
 
-func (c *Client) FolderGoalsUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFolderGoalsUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) FolderGoalsUpdateWithBody(ctx context.Context, id string, params *FolderGoalsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFolderGoalsUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2102,8 +2383,8 @@ func (c *Client) FolderGoalsUpdateWithBody(ctx context.Context, id string, conte
 	return c.Client.Do(req)
 }
 
-func (c *Client) FolderGoalsUpdate(ctx context.Context, id string, body FolderGoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFolderGoalsUpdateRequest(c.Server, id, body)
+func (c *Client) FolderGoalsUpdate(ctx context.Context, id string, params *FolderGoalsUpdateParams, body FolderGoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFolderGoalsUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2114,8 +2395,8 @@ func (c *Client) FolderGoalsUpdate(ctx context.Context, id string, body FolderGo
 	return c.Client.Do(req)
 }
 
-func (c *Client) FolderGoalsUpdateWithFormdataBody(ctx context.Context, id string, body FolderGoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFolderGoalsUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) FolderGoalsUpdateWithFormdataBody(ctx context.Context, id string, params *FolderGoalsUpdateParams, body FolderGoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFolderGoalsUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2138,8 +2419,8 @@ func (c *Client) FoldersList(ctx context.Context, params *FoldersListParams, req
 	return c.Client.Do(req)
 }
 
-func (c *Client) FoldersCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFoldersCreateRequestWithBody(c.Server, contentType, body)
+func (c *Client) FoldersCreateWithBody(ctx context.Context, params *FoldersCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFoldersCreateRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2150,8 +2431,8 @@ func (c *Client) FoldersCreateWithBody(ctx context.Context, contentType string, 
 	return c.Client.Do(req)
 }
 
-func (c *Client) FoldersCreate(ctx context.Context, body FoldersCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFoldersCreateRequest(c.Server, body)
+func (c *Client) FoldersCreate(ctx context.Context, params *FoldersCreateParams, body FoldersCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFoldersCreateRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2162,8 +2443,8 @@ func (c *Client) FoldersCreate(ctx context.Context, body FoldersCreateJSONReques
 	return c.Client.Do(req)
 }
 
-func (c *Client) FoldersCreateWithFormdataBody(ctx context.Context, body FoldersCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFoldersCreateRequestWithFormdataBody(c.Server, body)
+func (c *Client) FoldersCreateWithFormdataBody(ctx context.Context, params *FoldersCreateParams, body FoldersCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFoldersCreateRequestWithFormdataBody(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2186,8 +2467,8 @@ func (c *Client) FoldersDestroy(ctx context.Context, id string, reqEditors ...Re
 	return c.Client.Do(req)
 }
 
-func (c *Client) FoldersRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFoldersRetrieveRequest(c.Server, id)
+func (c *Client) FoldersRetrieve(ctx context.Context, id string, params *FoldersRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFoldersRetrieveRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2198,8 +2479,8 @@ func (c *Client) FoldersRetrieve(ctx context.Context, id string, reqEditors ...R
 	return c.Client.Do(req)
 }
 
-func (c *Client) FoldersPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFoldersPartialUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) FoldersPartialUpdateWithBody(ctx context.Context, id string, params *FoldersPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFoldersPartialUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2210,8 +2491,8 @@ func (c *Client) FoldersPartialUpdateWithBody(ctx context.Context, id string, co
 	return c.Client.Do(req)
 }
 
-func (c *Client) FoldersPartialUpdate(ctx context.Context, id string, body FoldersPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFoldersPartialUpdateRequest(c.Server, id, body)
+func (c *Client) FoldersPartialUpdate(ctx context.Context, id string, params *FoldersPartialUpdateParams, body FoldersPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFoldersPartialUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2222,8 +2503,8 @@ func (c *Client) FoldersPartialUpdate(ctx context.Context, id string, body Folde
 	return c.Client.Do(req)
 }
 
-func (c *Client) FoldersPartialUpdateWithFormdataBody(ctx context.Context, id string, body FoldersPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFoldersPartialUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) FoldersPartialUpdateWithFormdataBody(ctx context.Context, id string, params *FoldersPartialUpdateParams, body FoldersPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFoldersPartialUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2234,8 +2515,8 @@ func (c *Client) FoldersPartialUpdateWithFormdataBody(ctx context.Context, id st
 	return c.Client.Do(req)
 }
 
-func (c *Client) FoldersUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFoldersUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) FoldersUpdateWithBody(ctx context.Context, id string, params *FoldersUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFoldersUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2246,8 +2527,8 @@ func (c *Client) FoldersUpdateWithBody(ctx context.Context, id string, contentTy
 	return c.Client.Do(req)
 }
 
-func (c *Client) FoldersUpdate(ctx context.Context, id string, body FoldersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFoldersUpdateRequest(c.Server, id, body)
+func (c *Client) FoldersUpdate(ctx context.Context, id string, params *FoldersUpdateParams, body FoldersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFoldersUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2258,8 +2539,8 @@ func (c *Client) FoldersUpdate(ctx context.Context, id string, body FoldersUpdat
 	return c.Client.Do(req)
 }
 
-func (c *Client) FoldersUpdateWithFormdataBody(ctx context.Context, id string, body FoldersUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewFoldersUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) FoldersUpdateWithFormdataBody(ctx context.Context, id string, params *FoldersUpdateParams, body FoldersUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewFoldersUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2282,8 +2563,8 @@ func (c *Client) GoalsList(ctx context.Context, params *GoalsListParams, reqEdit
 	return c.Client.Do(req)
 }
 
-func (c *Client) GoalsCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGoalsCreateRequestWithBody(c.Server, contentType, body)
+func (c *Client) GoalsCreateWithBody(ctx context.Context, params *GoalsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGoalsCreateRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2294,8 +2575,8 @@ func (c *Client) GoalsCreateWithBody(ctx context.Context, contentType string, bo
 	return c.Client.Do(req)
 }
 
-func (c *Client) GoalsCreate(ctx context.Context, body GoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGoalsCreateRequest(c.Server, body)
+func (c *Client) GoalsCreate(ctx context.Context, params *GoalsCreateParams, body GoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGoalsCreateRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2306,8 +2587,8 @@ func (c *Client) GoalsCreate(ctx context.Context, body GoalsCreateJSONRequestBod
 	return c.Client.Do(req)
 }
 
-func (c *Client) GoalsCreateWithFormdataBody(ctx context.Context, body GoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGoalsCreateRequestWithFormdataBody(c.Server, body)
+func (c *Client) GoalsCreateWithFormdataBody(ctx context.Context, params *GoalsCreateParams, body GoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGoalsCreateRequestWithFormdataBody(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2330,8 +2611,8 @@ func (c *Client) GoalsDestroy(ctx context.Context, id string, reqEditors ...Requ
 	return c.Client.Do(req)
 }
 
-func (c *Client) GoalsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGoalsRetrieveRequest(c.Server, id)
+func (c *Client) GoalsRetrieve(ctx context.Context, id string, params *GoalsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGoalsRetrieveRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2342,8 +2623,8 @@ func (c *Client) GoalsRetrieve(ctx context.Context, id string, reqEditors ...Req
 	return c.Client.Do(req)
 }
 
-func (c *Client) GoalsPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGoalsPartialUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) GoalsPartialUpdateWithBody(ctx context.Context, id string, params *GoalsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGoalsPartialUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2354,8 +2635,8 @@ func (c *Client) GoalsPartialUpdateWithBody(ctx context.Context, id string, cont
 	return c.Client.Do(req)
 }
 
-func (c *Client) GoalsPartialUpdate(ctx context.Context, id string, body GoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGoalsPartialUpdateRequest(c.Server, id, body)
+func (c *Client) GoalsPartialUpdate(ctx context.Context, id string, params *GoalsPartialUpdateParams, body GoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGoalsPartialUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2366,8 +2647,8 @@ func (c *Client) GoalsPartialUpdate(ctx context.Context, id string, body GoalsPa
 	return c.Client.Do(req)
 }
 
-func (c *Client) GoalsPartialUpdateWithFormdataBody(ctx context.Context, id string, body GoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGoalsPartialUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) GoalsPartialUpdateWithFormdataBody(ctx context.Context, id string, params *GoalsPartialUpdateParams, body GoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGoalsPartialUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2378,8 +2659,8 @@ func (c *Client) GoalsPartialUpdateWithFormdataBody(ctx context.Context, id stri
 	return c.Client.Do(req)
 }
 
-func (c *Client) GoalsUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGoalsUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) GoalsUpdateWithBody(ctx context.Context, id string, params *GoalsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGoalsUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2390,8 +2671,8 @@ func (c *Client) GoalsUpdateWithBody(ctx context.Context, id string, contentType
 	return c.Client.Do(req)
 }
 
-func (c *Client) GoalsUpdate(ctx context.Context, id string, body GoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGoalsUpdateRequest(c.Server, id, body)
+func (c *Client) GoalsUpdate(ctx context.Context, id string, params *GoalsUpdateParams, body GoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGoalsUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2402,8 +2683,8 @@ func (c *Client) GoalsUpdate(ctx context.Context, id string, body GoalsUpdateJSO
 	return c.Client.Do(req)
 }
 
-func (c *Client) GoalsUpdateWithFormdataBody(ctx context.Context, id string, body GoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGoalsUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) GoalsUpdateWithFormdataBody(ctx context.Context, id string, params *GoalsUpdateParams, body GoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGoalsUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2414,8 +2695,8 @@ func (c *Client) GoalsUpdateWithFormdataBody(ctx context.Context, id string, bod
 	return c.Client.Do(req)
 }
 
-func (c *Client) GoalsAttachmentsCreateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewGoalsAttachmentsCreateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) GoalsAttachmentsCreateWithBody(ctx context.Context, id string, params *GoalsAttachmentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewGoalsAttachmentsCreateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2438,8 +2719,8 @@ func (c *Client) MembershipsList(ctx context.Context, params *MembershipsListPar
 	return c.Client.Do(req)
 }
 
-func (c *Client) MembershipsRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewMembershipsRetrieveRequest(c.Server, id)
+func (c *Client) MembershipsRetrieve(ctx context.Context, id string, params *MembershipsRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewMembershipsRetrieveRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2462,8 +2743,8 @@ func (c *Client) SpacesList(ctx context.Context, params *SpacesListParams, reqEd
 	return c.Client.Do(req)
 }
 
-func (c *Client) SpacesCreateWithBody(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSpacesCreateRequestWithBody(c.Server, contentType, body)
+func (c *Client) SpacesCreateWithBody(ctx context.Context, params *SpacesCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSpacesCreateRequestWithBody(c.Server, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2474,8 +2755,8 @@ func (c *Client) SpacesCreateWithBody(ctx context.Context, contentType string, b
 	return c.Client.Do(req)
 }
 
-func (c *Client) SpacesCreate(ctx context.Context, body SpacesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSpacesCreateRequest(c.Server, body)
+func (c *Client) SpacesCreate(ctx context.Context, params *SpacesCreateParams, body SpacesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSpacesCreateRequest(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2486,8 +2767,8 @@ func (c *Client) SpacesCreate(ctx context.Context, body SpacesCreateJSONRequestB
 	return c.Client.Do(req)
 }
 
-func (c *Client) SpacesCreateWithFormdataBody(ctx context.Context, body SpacesCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSpacesCreateRequestWithFormdataBody(c.Server, body)
+func (c *Client) SpacesCreateWithFormdataBody(ctx context.Context, params *SpacesCreateParams, body SpacesCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSpacesCreateRequestWithFormdataBody(c.Server, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2510,8 +2791,8 @@ func (c *Client) SpacesDestroy(ctx context.Context, id string, reqEditors ...Req
 	return c.Client.Do(req)
 }
 
-func (c *Client) SpacesRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSpacesRetrieveRequest(c.Server, id)
+func (c *Client) SpacesRetrieve(ctx context.Context, id string, params *SpacesRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSpacesRetrieveRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2522,8 +2803,8 @@ func (c *Client) SpacesRetrieve(ctx context.Context, id string, reqEditors ...Re
 	return c.Client.Do(req)
 }
 
-func (c *Client) SpacesPartialUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSpacesPartialUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) SpacesPartialUpdateWithBody(ctx context.Context, id string, params *SpacesPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSpacesPartialUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2534,8 +2815,8 @@ func (c *Client) SpacesPartialUpdateWithBody(ctx context.Context, id string, con
 	return c.Client.Do(req)
 }
 
-func (c *Client) SpacesPartialUpdate(ctx context.Context, id string, body SpacesPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSpacesPartialUpdateRequest(c.Server, id, body)
+func (c *Client) SpacesPartialUpdate(ctx context.Context, id string, params *SpacesPartialUpdateParams, body SpacesPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSpacesPartialUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2546,8 +2827,8 @@ func (c *Client) SpacesPartialUpdate(ctx context.Context, id string, body Spaces
 	return c.Client.Do(req)
 }
 
-func (c *Client) SpacesPartialUpdateWithFormdataBody(ctx context.Context, id string, body SpacesPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSpacesPartialUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) SpacesPartialUpdateWithFormdataBody(ctx context.Context, id string, params *SpacesPartialUpdateParams, body SpacesPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSpacesPartialUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2558,8 +2839,8 @@ func (c *Client) SpacesPartialUpdateWithFormdataBody(ctx context.Context, id str
 	return c.Client.Do(req)
 }
 
-func (c *Client) SpacesUpdateWithBody(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSpacesUpdateRequestWithBody(c.Server, id, contentType, body)
+func (c *Client) SpacesUpdateWithBody(ctx context.Context, id string, params *SpacesUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSpacesUpdateRequestWithBody(c.Server, id, params, contentType, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2570,8 +2851,8 @@ func (c *Client) SpacesUpdateWithBody(ctx context.Context, id string, contentTyp
 	return c.Client.Do(req)
 }
 
-func (c *Client) SpacesUpdate(ctx context.Context, id string, body SpacesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSpacesUpdateRequest(c.Server, id, body)
+func (c *Client) SpacesUpdate(ctx context.Context, id string, params *SpacesUpdateParams, body SpacesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSpacesUpdateRequest(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2582,8 +2863,8 @@ func (c *Client) SpacesUpdate(ctx context.Context, id string, body SpacesUpdateJ
 	return c.Client.Do(req)
 }
 
-func (c *Client) SpacesUpdateWithFormdataBody(ctx context.Context, id string, body SpacesUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewSpacesUpdateRequestWithFormdataBody(c.Server, id, body)
+func (c *Client) SpacesUpdateWithFormdataBody(ctx context.Context, id string, params *SpacesUpdateParams, body SpacesUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewSpacesUpdateRequestWithFormdataBody(c.Server, id, params, body)
 	if err != nil {
 		return nil, err
 	}
@@ -2606,8 +2887,8 @@ func (c *Client) UsersList(ctx context.Context, params *UsersListParams, reqEdit
 	return c.Client.Do(req)
 }
 
-func (c *Client) UsersMeRetrieve(ctx context.Context, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUsersMeRetrieveRequest(c.Server)
+func (c *Client) UsersMeRetrieve(ctx context.Context, params *UsersMeRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersMeRetrieveRequest(c.Server, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2618,8 +2899,8 @@ func (c *Client) UsersMeRetrieve(ctx context.Context, reqEditors ...RequestEdito
 	return c.Client.Do(req)
 }
 
-func (c *Client) UsersRetrieve(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*http.Response, error) {
-	req, err := NewUsersRetrieveRequest(c.Server, id)
+func (c *Client) UsersRetrieve(ctx context.Context, id string, params *UsersRetrieveParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewUsersRetrieveRequest(c.Server, id, params)
 	if err != nil {
 		return nil, err
 	}
@@ -2655,6 +2936,22 @@ func NewBoardsListRequest(server string, params *BoardsListParams) (*http.Reques
 		if params.Archived != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "archived", runtime.ParamLocationQuery, *params.Archived); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -2760,29 +3057,29 @@ func NewBoardsListRequest(server string, params *BoardsListParams) (*http.Reques
 }
 
 // NewBoardsCreateRequest calls the generic BoardsCreate builder with application/json body
-func NewBoardsCreateRequest(server string, body BoardsCreateJSONRequestBody) (*http.Request, error) {
+func NewBoardsCreateRequest(server string, params *BoardsCreateParams, body BoardsCreateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewBoardsCreateRequestWithBody(server, "application/json", bodyReader)
+	return NewBoardsCreateRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewBoardsCreateRequestWithFormdataBody calls the generic BoardsCreate builder with application/x-www-form-urlencoded body
-func NewBoardsCreateRequestWithFormdataBody(server string, body BoardsCreateFormdataRequestBody) (*http.Request, error) {
+func NewBoardsCreateRequestWithFormdataBody(server string, params *BoardsCreateParams, body BoardsCreateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewBoardsCreateRequestWithBody(server, "application/x-www-form-urlencoded", bodyReader)
+	return NewBoardsCreateRequestWithBody(server, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewBoardsCreateRequestWithBody generates requests for BoardsCreate with any type of body
-func NewBoardsCreateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewBoardsCreateRequestWithBody(server string, params *BoardsCreateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -2798,6 +3095,28 @@ func NewBoardsCreateRequestWithBody(server string, contentType string, body io.R
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("POST", queryURL.String(), body)
@@ -2845,7 +3164,7 @@ func NewBoardsDestroyRequest(server string, id string) (*http.Request, error) {
 }
 
 // NewBoardsRetrieveRequest generates requests for BoardsRetrieve
-func NewBoardsRetrieveRequest(server string, id string) (*http.Request, error) {
+func NewBoardsRetrieveRequest(server string, id string, params *BoardsRetrieveParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -2868,6 +3187,28 @@ func NewBoardsRetrieveRequest(server string, id string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -2879,29 +3220,29 @@ func NewBoardsRetrieveRequest(server string, id string) (*http.Request, error) {
 }
 
 // NewBoardsPartialUpdateRequest calls the generic BoardsPartialUpdate builder with application/json body
-func NewBoardsPartialUpdateRequest(server string, id string, body BoardsPartialUpdateJSONRequestBody) (*http.Request, error) {
+func NewBoardsPartialUpdateRequest(server string, id string, params *BoardsPartialUpdateParams, body BoardsPartialUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewBoardsPartialUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewBoardsPartialUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewBoardsPartialUpdateRequestWithFormdataBody calls the generic BoardsPartialUpdate builder with application/x-www-form-urlencoded body
-func NewBoardsPartialUpdateRequestWithFormdataBody(server string, id string, body BoardsPartialUpdateFormdataRequestBody) (*http.Request, error) {
+func NewBoardsPartialUpdateRequestWithFormdataBody(server string, id string, params *BoardsPartialUpdateParams, body BoardsPartialUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewBoardsPartialUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewBoardsPartialUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewBoardsPartialUpdateRequestWithBody generates requests for BoardsPartialUpdate with any type of body
-func NewBoardsPartialUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewBoardsPartialUpdateRequestWithBody(server string, id string, params *BoardsPartialUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -2924,6 +3265,28 @@ func NewBoardsPartialUpdateRequestWithBody(server string, id string, contentType
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PATCH", queryURL.String(), body)
@@ -2937,29 +3300,29 @@ func NewBoardsPartialUpdateRequestWithBody(server string, id string, contentType
 }
 
 // NewBoardsUpdateRequest calls the generic BoardsUpdate builder with application/json body
-func NewBoardsUpdateRequest(server string, id string, body BoardsUpdateJSONRequestBody) (*http.Request, error) {
+func NewBoardsUpdateRequest(server string, id string, params *BoardsUpdateParams, body BoardsUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewBoardsUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewBoardsUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewBoardsUpdateRequestWithFormdataBody calls the generic BoardsUpdate builder with application/x-www-form-urlencoded body
-func NewBoardsUpdateRequestWithFormdataBody(server string, id string, body BoardsUpdateFormdataRequestBody) (*http.Request, error) {
+func NewBoardsUpdateRequestWithFormdataBody(server string, id string, params *BoardsUpdateParams, body BoardsUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewBoardsUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewBoardsUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewBoardsUpdateRequestWithBody generates requests for BoardsUpdate with any type of body
-func NewBoardsUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewBoardsUpdateRequestWithBody(server string, id string, params *BoardsUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -2982,6 +3345,28 @@ func NewBoardsUpdateRequestWithBody(server string, id string, contentType string
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PUT", queryURL.String(), body)
@@ -3019,6 +3404,22 @@ func NewBucketsListRequest(server string, params *BucketsListParams) (*http.Requ
 		if params.BoardId != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "board_id", runtime.ParamLocationQuery, *params.BoardId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -3108,29 +3509,29 @@ func NewBucketsListRequest(server string, params *BucketsListParams) (*http.Requ
 }
 
 // NewBucketsCreateRequest calls the generic BucketsCreate builder with application/json body
-func NewBucketsCreateRequest(server string, body BucketsCreateJSONRequestBody) (*http.Request, error) {
+func NewBucketsCreateRequest(server string, params *BucketsCreateParams, body BucketsCreateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewBucketsCreateRequestWithBody(server, "application/json", bodyReader)
+	return NewBucketsCreateRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewBucketsCreateRequestWithFormdataBody calls the generic BucketsCreate builder with application/x-www-form-urlencoded body
-func NewBucketsCreateRequestWithFormdataBody(server string, body BucketsCreateFormdataRequestBody) (*http.Request, error) {
+func NewBucketsCreateRequestWithFormdataBody(server string, params *BucketsCreateParams, body BucketsCreateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewBucketsCreateRequestWithBody(server, "application/x-www-form-urlencoded", bodyReader)
+	return NewBucketsCreateRequestWithBody(server, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewBucketsCreateRequestWithBody generates requests for BucketsCreate with any type of body
-func NewBucketsCreateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewBucketsCreateRequestWithBody(server string, params *BucketsCreateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -3146,6 +3547,28 @@ func NewBucketsCreateRequestWithBody(server string, contentType string, body io.
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("POST", queryURL.String(), body)
@@ -3193,7 +3616,7 @@ func NewBucketsDestroyRequest(server string, id string) (*http.Request, error) {
 }
 
 // NewBucketsRetrieveRequest generates requests for BucketsRetrieve
-func NewBucketsRetrieveRequest(server string, id string) (*http.Request, error) {
+func NewBucketsRetrieveRequest(server string, id string, params *BucketsRetrieveParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -3216,6 +3639,28 @@ func NewBucketsRetrieveRequest(server string, id string) (*http.Request, error) 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -3227,29 +3672,29 @@ func NewBucketsRetrieveRequest(server string, id string) (*http.Request, error) 
 }
 
 // NewBucketsPartialUpdateRequest calls the generic BucketsPartialUpdate builder with application/json body
-func NewBucketsPartialUpdateRequest(server string, id string, body BucketsPartialUpdateJSONRequestBody) (*http.Request, error) {
+func NewBucketsPartialUpdateRequest(server string, id string, params *BucketsPartialUpdateParams, body BucketsPartialUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewBucketsPartialUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewBucketsPartialUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewBucketsPartialUpdateRequestWithFormdataBody calls the generic BucketsPartialUpdate builder with application/x-www-form-urlencoded body
-func NewBucketsPartialUpdateRequestWithFormdataBody(server string, id string, body BucketsPartialUpdateFormdataRequestBody) (*http.Request, error) {
+func NewBucketsPartialUpdateRequestWithFormdataBody(server string, id string, params *BucketsPartialUpdateParams, body BucketsPartialUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewBucketsPartialUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewBucketsPartialUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewBucketsPartialUpdateRequestWithBody generates requests for BucketsPartialUpdate with any type of body
-func NewBucketsPartialUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewBucketsPartialUpdateRequestWithBody(server string, id string, params *BucketsPartialUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -3272,6 +3717,28 @@ func NewBucketsPartialUpdateRequestWithBody(server string, id string, contentTyp
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PATCH", queryURL.String(), body)
@@ -3285,29 +3752,29 @@ func NewBucketsPartialUpdateRequestWithBody(server string, id string, contentTyp
 }
 
 // NewBucketsUpdateRequest calls the generic BucketsUpdate builder with application/json body
-func NewBucketsUpdateRequest(server string, id string, body BucketsUpdateJSONRequestBody) (*http.Request, error) {
+func NewBucketsUpdateRequest(server string, id string, params *BucketsUpdateParams, body BucketsUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewBucketsUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewBucketsUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewBucketsUpdateRequestWithFormdataBody calls the generic BucketsUpdate builder with application/x-www-form-urlencoded body
-func NewBucketsUpdateRequestWithFormdataBody(server string, id string, body BucketsUpdateFormdataRequestBody) (*http.Request, error) {
+func NewBucketsUpdateRequestWithFormdataBody(server string, id string, params *BucketsUpdateParams, body BucketsUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewBucketsUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewBucketsUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewBucketsUpdateRequestWithBody generates requests for BucketsUpdate with any type of body
-func NewBucketsUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewBucketsUpdateRequestWithBody(server string, id string, params *BucketsUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -3330,6 +3797,28 @@ func NewBucketsUpdateRequestWithBody(server string, id string, contentType strin
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PUT", queryURL.String(), body)
@@ -3383,6 +3872,22 @@ func NewCommentsListRequest(server string, params *CommentsListParams) (*http.Re
 		if params.CreatedTo != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "created_to", runtime.ParamLocationQuery, *params.CreatedTo); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -3536,29 +4041,29 @@ func NewCommentsListRequest(server string, params *CommentsListParams) (*http.Re
 }
 
 // NewCommentsCreateRequest calls the generic CommentsCreate builder with application/json body
-func NewCommentsCreateRequest(server string, body CommentsCreateJSONRequestBody) (*http.Request, error) {
+func NewCommentsCreateRequest(server string, params *CommentsCreateParams, body CommentsCreateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewCommentsCreateRequestWithBody(server, "application/json", bodyReader)
+	return NewCommentsCreateRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewCommentsCreateRequestWithFormdataBody calls the generic CommentsCreate builder with application/x-www-form-urlencoded body
-func NewCommentsCreateRequestWithFormdataBody(server string, body CommentsCreateFormdataRequestBody) (*http.Request, error) {
+func NewCommentsCreateRequestWithFormdataBody(server string, params *CommentsCreateParams, body CommentsCreateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewCommentsCreateRequestWithBody(server, "application/x-www-form-urlencoded", bodyReader)
+	return NewCommentsCreateRequestWithBody(server, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewCommentsCreateRequestWithBody generates requests for CommentsCreate with any type of body
-func NewCommentsCreateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewCommentsCreateRequestWithBody(server string, params *CommentsCreateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -3574,6 +4079,28 @@ func NewCommentsCreateRequestWithBody(server string, contentType string, body io
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("POST", queryURL.String(), body)
@@ -3621,7 +4148,7 @@ func NewCommentsDestroyRequest(server string, id string) (*http.Request, error) 
 }
 
 // NewCommentsRetrieveRequest generates requests for CommentsRetrieve
-func NewCommentsRetrieveRequest(server string, id string) (*http.Request, error) {
+func NewCommentsRetrieveRequest(server string, id string, params *CommentsRetrieveParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -3644,6 +4171,28 @@ func NewCommentsRetrieveRequest(server string, id string) (*http.Request, error)
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -3655,29 +4204,29 @@ func NewCommentsRetrieveRequest(server string, id string) (*http.Request, error)
 }
 
 // NewCommentsPartialUpdateRequest calls the generic CommentsPartialUpdate builder with application/json body
-func NewCommentsPartialUpdateRequest(server string, id string, body CommentsPartialUpdateJSONRequestBody) (*http.Request, error) {
+func NewCommentsPartialUpdateRequest(server string, id string, params *CommentsPartialUpdateParams, body CommentsPartialUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewCommentsPartialUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewCommentsPartialUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewCommentsPartialUpdateRequestWithFormdataBody calls the generic CommentsPartialUpdate builder with application/x-www-form-urlencoded body
-func NewCommentsPartialUpdateRequestWithFormdataBody(server string, id string, body CommentsPartialUpdateFormdataRequestBody) (*http.Request, error) {
+func NewCommentsPartialUpdateRequestWithFormdataBody(server string, id string, params *CommentsPartialUpdateParams, body CommentsPartialUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewCommentsPartialUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewCommentsPartialUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewCommentsPartialUpdateRequestWithBody generates requests for CommentsPartialUpdate with any type of body
-func NewCommentsPartialUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewCommentsPartialUpdateRequestWithBody(server string, id string, params *CommentsPartialUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -3700,6 +4249,28 @@ func NewCommentsPartialUpdateRequestWithBody(server string, id string, contentTy
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PATCH", queryURL.String(), body)
@@ -3713,29 +4284,29 @@ func NewCommentsPartialUpdateRequestWithBody(server string, id string, contentTy
 }
 
 // NewCommentsUpdateRequest calls the generic CommentsUpdate builder with application/json body
-func NewCommentsUpdateRequest(server string, id string, body CommentsUpdateJSONRequestBody) (*http.Request, error) {
+func NewCommentsUpdateRequest(server string, id string, params *CommentsUpdateParams, body CommentsUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewCommentsUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewCommentsUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewCommentsUpdateRequestWithFormdataBody calls the generic CommentsUpdate builder with application/x-www-form-urlencoded body
-func NewCommentsUpdateRequestWithFormdataBody(server string, id string, body CommentsUpdateFormdataRequestBody) (*http.Request, error) {
+func NewCommentsUpdateRequestWithFormdataBody(server string, id string, params *CommentsUpdateParams, body CommentsUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewCommentsUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewCommentsUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewCommentsUpdateRequestWithBody generates requests for CommentsUpdate with any type of body
-func NewCommentsUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewCommentsUpdateRequestWithBody(server string, id string, params *CommentsUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -3760,6 +4331,28 @@ func NewCommentsUpdateRequestWithBody(server string, id string, contentType stri
 		return nil, err
 	}
 
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
 	req, err := http.NewRequest("PUT", queryURL.String(), body)
 	if err != nil {
 		return nil, err
@@ -3771,7 +4364,7 @@ func NewCommentsUpdateRequestWithBody(server string, id string, contentType stri
 }
 
 // NewCommentsAttachmentsCreateRequestWithBody generates requests for CommentsAttachmentsCreate with any type of body
-func NewCommentsAttachmentsCreateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewCommentsAttachmentsCreateRequestWithBody(server string, id string, params *CommentsAttachmentsCreateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -3794,6 +4387,28 @@ func NewCommentsAttachmentsCreateRequestWithBody(server string, id string, conte
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("POST", queryURL.String(), body)
@@ -3827,6 +4442,22 @@ func NewEventsListRequest(server string, params *EventsListParams) (*http.Reques
 
 	if params != nil {
 		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
 
 		if params.From != nil {
 
@@ -3984,7 +4615,7 @@ func NewEventsListRequest(server string, params *EventsListParams) (*http.Reques
 }
 
 // NewEventsRetrieveRequest generates requests for EventsRetrieve
-func NewEventsRetrieveRequest(server string, id string) (*http.Request, error) {
+func NewEventsRetrieveRequest(server string, id string, params *EventsRetrieveParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -4007,6 +4638,28 @@ func NewEventsRetrieveRequest(server string, id string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -4038,6 +4691,22 @@ func NewFolderGoalsListRequest(server string, params *FolderGoalsListParams) (*h
 
 	if params != nil {
 		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
 
 		if params.FolderId != nil {
 
@@ -4131,29 +4800,29 @@ func NewFolderGoalsListRequest(server string, params *FolderGoalsListParams) (*h
 }
 
 // NewFolderGoalsCreateRequest calls the generic FolderGoalsCreate builder with application/json body
-func NewFolderGoalsCreateRequest(server string, body FolderGoalsCreateJSONRequestBody) (*http.Request, error) {
+func NewFolderGoalsCreateRequest(server string, params *FolderGoalsCreateParams, body FolderGoalsCreateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewFolderGoalsCreateRequestWithBody(server, "application/json", bodyReader)
+	return NewFolderGoalsCreateRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewFolderGoalsCreateRequestWithFormdataBody calls the generic FolderGoalsCreate builder with application/x-www-form-urlencoded body
-func NewFolderGoalsCreateRequestWithFormdataBody(server string, body FolderGoalsCreateFormdataRequestBody) (*http.Request, error) {
+func NewFolderGoalsCreateRequestWithFormdataBody(server string, params *FolderGoalsCreateParams, body FolderGoalsCreateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewFolderGoalsCreateRequestWithBody(server, "application/x-www-form-urlencoded", bodyReader)
+	return NewFolderGoalsCreateRequestWithBody(server, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewFolderGoalsCreateRequestWithBody generates requests for FolderGoalsCreate with any type of body
-func NewFolderGoalsCreateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewFolderGoalsCreateRequestWithBody(server string, params *FolderGoalsCreateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -4169,6 +4838,28 @@ func NewFolderGoalsCreateRequestWithBody(server string, contentType string, body
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("POST", queryURL.String(), body)
@@ -4216,7 +4907,7 @@ func NewFolderGoalsDestroyRequest(server string, id string) (*http.Request, erro
 }
 
 // NewFolderGoalsRetrieveRequest generates requests for FolderGoalsRetrieve
-func NewFolderGoalsRetrieveRequest(server string, id string) (*http.Request, error) {
+func NewFolderGoalsRetrieveRequest(server string, id string, params *FolderGoalsRetrieveParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -4239,6 +4930,28 @@ func NewFolderGoalsRetrieveRequest(server string, id string) (*http.Request, err
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -4250,29 +4963,29 @@ func NewFolderGoalsRetrieveRequest(server string, id string) (*http.Request, err
 }
 
 // NewFolderGoalsPartialUpdateRequest calls the generic FolderGoalsPartialUpdate builder with application/json body
-func NewFolderGoalsPartialUpdateRequest(server string, id string, body FolderGoalsPartialUpdateJSONRequestBody) (*http.Request, error) {
+func NewFolderGoalsPartialUpdateRequest(server string, id string, params *FolderGoalsPartialUpdateParams, body FolderGoalsPartialUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewFolderGoalsPartialUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewFolderGoalsPartialUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewFolderGoalsPartialUpdateRequestWithFormdataBody calls the generic FolderGoalsPartialUpdate builder with application/x-www-form-urlencoded body
-func NewFolderGoalsPartialUpdateRequestWithFormdataBody(server string, id string, body FolderGoalsPartialUpdateFormdataRequestBody) (*http.Request, error) {
+func NewFolderGoalsPartialUpdateRequestWithFormdataBody(server string, id string, params *FolderGoalsPartialUpdateParams, body FolderGoalsPartialUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewFolderGoalsPartialUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewFolderGoalsPartialUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewFolderGoalsPartialUpdateRequestWithBody generates requests for FolderGoalsPartialUpdate with any type of body
-func NewFolderGoalsPartialUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewFolderGoalsPartialUpdateRequestWithBody(server string, id string, params *FolderGoalsPartialUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -4295,6 +5008,28 @@ func NewFolderGoalsPartialUpdateRequestWithBody(server string, id string, conten
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PATCH", queryURL.String(), body)
@@ -4308,29 +5043,29 @@ func NewFolderGoalsPartialUpdateRequestWithBody(server string, id string, conten
 }
 
 // NewFolderGoalsUpdateRequest calls the generic FolderGoalsUpdate builder with application/json body
-func NewFolderGoalsUpdateRequest(server string, id string, body FolderGoalsUpdateJSONRequestBody) (*http.Request, error) {
+func NewFolderGoalsUpdateRequest(server string, id string, params *FolderGoalsUpdateParams, body FolderGoalsUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewFolderGoalsUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewFolderGoalsUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewFolderGoalsUpdateRequestWithFormdataBody calls the generic FolderGoalsUpdate builder with application/x-www-form-urlencoded body
-func NewFolderGoalsUpdateRequestWithFormdataBody(server string, id string, body FolderGoalsUpdateFormdataRequestBody) (*http.Request, error) {
+func NewFolderGoalsUpdateRequestWithFormdataBody(server string, id string, params *FolderGoalsUpdateParams, body FolderGoalsUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewFolderGoalsUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewFolderGoalsUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewFolderGoalsUpdateRequestWithBody generates requests for FolderGoalsUpdate with any type of body
-func NewFolderGoalsUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewFolderGoalsUpdateRequestWithBody(server string, id string, params *FolderGoalsUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -4353,6 +5088,28 @@ func NewFolderGoalsUpdateRequestWithBody(server string, id string, contentType s
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PUT", queryURL.String(), body)
@@ -4386,6 +5143,22 @@ func NewFoldersListRequest(server string, params *FoldersListParams) (*http.Requ
 
 	if params != nil {
 		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
 
 		if params.IsPrivate != nil {
 
@@ -4495,29 +5268,29 @@ func NewFoldersListRequest(server string, params *FoldersListParams) (*http.Requ
 }
 
 // NewFoldersCreateRequest calls the generic FoldersCreate builder with application/json body
-func NewFoldersCreateRequest(server string, body FoldersCreateJSONRequestBody) (*http.Request, error) {
+func NewFoldersCreateRequest(server string, params *FoldersCreateParams, body FoldersCreateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewFoldersCreateRequestWithBody(server, "application/json", bodyReader)
+	return NewFoldersCreateRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewFoldersCreateRequestWithFormdataBody calls the generic FoldersCreate builder with application/x-www-form-urlencoded body
-func NewFoldersCreateRequestWithFormdataBody(server string, body FoldersCreateFormdataRequestBody) (*http.Request, error) {
+func NewFoldersCreateRequestWithFormdataBody(server string, params *FoldersCreateParams, body FoldersCreateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewFoldersCreateRequestWithBody(server, "application/x-www-form-urlencoded", bodyReader)
+	return NewFoldersCreateRequestWithBody(server, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewFoldersCreateRequestWithBody generates requests for FoldersCreate with any type of body
-func NewFoldersCreateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewFoldersCreateRequestWithBody(server string, params *FoldersCreateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -4533,6 +5306,28 @@ func NewFoldersCreateRequestWithBody(server string, contentType string, body io.
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("POST", queryURL.String(), body)
@@ -4580,7 +5375,7 @@ func NewFoldersDestroyRequest(server string, id string) (*http.Request, error) {
 }
 
 // NewFoldersRetrieveRequest generates requests for FoldersRetrieve
-func NewFoldersRetrieveRequest(server string, id string) (*http.Request, error) {
+func NewFoldersRetrieveRequest(server string, id string, params *FoldersRetrieveParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -4603,6 +5398,28 @@ func NewFoldersRetrieveRequest(server string, id string) (*http.Request, error) 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -4614,29 +5431,29 @@ func NewFoldersRetrieveRequest(server string, id string) (*http.Request, error) 
 }
 
 // NewFoldersPartialUpdateRequest calls the generic FoldersPartialUpdate builder with application/json body
-func NewFoldersPartialUpdateRequest(server string, id string, body FoldersPartialUpdateJSONRequestBody) (*http.Request, error) {
+func NewFoldersPartialUpdateRequest(server string, id string, params *FoldersPartialUpdateParams, body FoldersPartialUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewFoldersPartialUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewFoldersPartialUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewFoldersPartialUpdateRequestWithFormdataBody calls the generic FoldersPartialUpdate builder with application/x-www-form-urlencoded body
-func NewFoldersPartialUpdateRequestWithFormdataBody(server string, id string, body FoldersPartialUpdateFormdataRequestBody) (*http.Request, error) {
+func NewFoldersPartialUpdateRequestWithFormdataBody(server string, id string, params *FoldersPartialUpdateParams, body FoldersPartialUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewFoldersPartialUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewFoldersPartialUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewFoldersPartialUpdateRequestWithBody generates requests for FoldersPartialUpdate with any type of body
-func NewFoldersPartialUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewFoldersPartialUpdateRequestWithBody(server string, id string, params *FoldersPartialUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -4659,6 +5476,28 @@ func NewFoldersPartialUpdateRequestWithBody(server string, id string, contentTyp
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PATCH", queryURL.String(), body)
@@ -4672,29 +5511,29 @@ func NewFoldersPartialUpdateRequestWithBody(server string, id string, contentTyp
 }
 
 // NewFoldersUpdateRequest calls the generic FoldersUpdate builder with application/json body
-func NewFoldersUpdateRequest(server string, id string, body FoldersUpdateJSONRequestBody) (*http.Request, error) {
+func NewFoldersUpdateRequest(server string, id string, params *FoldersUpdateParams, body FoldersUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewFoldersUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewFoldersUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewFoldersUpdateRequestWithFormdataBody calls the generic FoldersUpdate builder with application/x-www-form-urlencoded body
-func NewFoldersUpdateRequestWithFormdataBody(server string, id string, body FoldersUpdateFormdataRequestBody) (*http.Request, error) {
+func NewFoldersUpdateRequestWithFormdataBody(server string, id string, params *FoldersUpdateParams, body FoldersUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewFoldersUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewFoldersUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewFoldersUpdateRequestWithBody generates requests for FoldersUpdate with any type of body
-func NewFoldersUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewFoldersUpdateRequestWithBody(server string, id string, params *FoldersUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -4717,6 +5556,28 @@ func NewFoldersUpdateRequestWithBody(server string, id string, contentType strin
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PUT", queryURL.String(), body)
@@ -4754,6 +5615,22 @@ func NewGoalsListRequest(server string, params *GoalsListParams) (*http.Request,
 		if params.AssigneeId != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "assignee_id", runtime.ParamLocationQuery, *params.AssigneeId); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.BoardId != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "board_id", runtime.ParamLocationQuery, *params.BoardId); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -4834,6 +5711,22 @@ func NewGoalsListRequest(server string, params *GoalsListParams) (*http.Request,
 		if params.DateTo != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "date_to", runtime.ParamLocationQuery, *params.DateTo); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -4987,29 +5880,29 @@ func NewGoalsListRequest(server string, params *GoalsListParams) (*http.Request,
 }
 
 // NewGoalsCreateRequest calls the generic GoalsCreate builder with application/json body
-func NewGoalsCreateRequest(server string, body GoalsCreateJSONRequestBody) (*http.Request, error) {
+func NewGoalsCreateRequest(server string, params *GoalsCreateParams, body GoalsCreateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewGoalsCreateRequestWithBody(server, "application/json", bodyReader)
+	return NewGoalsCreateRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewGoalsCreateRequestWithFormdataBody calls the generic GoalsCreate builder with application/x-www-form-urlencoded body
-func NewGoalsCreateRequestWithFormdataBody(server string, body GoalsCreateFormdataRequestBody) (*http.Request, error) {
+func NewGoalsCreateRequestWithFormdataBody(server string, params *GoalsCreateParams, body GoalsCreateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewGoalsCreateRequestWithBody(server, "application/x-www-form-urlencoded", bodyReader)
+	return NewGoalsCreateRequestWithBody(server, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewGoalsCreateRequestWithBody generates requests for GoalsCreate with any type of body
-func NewGoalsCreateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewGoalsCreateRequestWithBody(server string, params *GoalsCreateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -5025,6 +5918,28 @@ func NewGoalsCreateRequestWithBody(server string, contentType string, body io.Re
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("POST", queryURL.String(), body)
@@ -5072,7 +5987,7 @@ func NewGoalsDestroyRequest(server string, id string) (*http.Request, error) {
 }
 
 // NewGoalsRetrieveRequest generates requests for GoalsRetrieve
-func NewGoalsRetrieveRequest(server string, id string) (*http.Request, error) {
+func NewGoalsRetrieveRequest(server string, id string, params *GoalsRetrieveParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5095,6 +6010,28 @@ func NewGoalsRetrieveRequest(server string, id string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -5106,29 +6043,29 @@ func NewGoalsRetrieveRequest(server string, id string) (*http.Request, error) {
 }
 
 // NewGoalsPartialUpdateRequest calls the generic GoalsPartialUpdate builder with application/json body
-func NewGoalsPartialUpdateRequest(server string, id string, body GoalsPartialUpdateJSONRequestBody) (*http.Request, error) {
+func NewGoalsPartialUpdateRequest(server string, id string, params *GoalsPartialUpdateParams, body GoalsPartialUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewGoalsPartialUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewGoalsPartialUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewGoalsPartialUpdateRequestWithFormdataBody calls the generic GoalsPartialUpdate builder with application/x-www-form-urlencoded body
-func NewGoalsPartialUpdateRequestWithFormdataBody(server string, id string, body GoalsPartialUpdateFormdataRequestBody) (*http.Request, error) {
+func NewGoalsPartialUpdateRequestWithFormdataBody(server string, id string, params *GoalsPartialUpdateParams, body GoalsPartialUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewGoalsPartialUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewGoalsPartialUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewGoalsPartialUpdateRequestWithBody generates requests for GoalsPartialUpdate with any type of body
-func NewGoalsPartialUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewGoalsPartialUpdateRequestWithBody(server string, id string, params *GoalsPartialUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5151,6 +6088,28 @@ func NewGoalsPartialUpdateRequestWithBody(server string, id string, contentType 
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PATCH", queryURL.String(), body)
@@ -5164,29 +6123,29 @@ func NewGoalsPartialUpdateRequestWithBody(server string, id string, contentType 
 }
 
 // NewGoalsUpdateRequest calls the generic GoalsUpdate builder with application/json body
-func NewGoalsUpdateRequest(server string, id string, body GoalsUpdateJSONRequestBody) (*http.Request, error) {
+func NewGoalsUpdateRequest(server string, id string, params *GoalsUpdateParams, body GoalsUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewGoalsUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewGoalsUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewGoalsUpdateRequestWithFormdataBody calls the generic GoalsUpdate builder with application/x-www-form-urlencoded body
-func NewGoalsUpdateRequestWithFormdataBody(server string, id string, body GoalsUpdateFormdataRequestBody) (*http.Request, error) {
+func NewGoalsUpdateRequestWithFormdataBody(server string, id string, params *GoalsUpdateParams, body GoalsUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewGoalsUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewGoalsUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewGoalsUpdateRequestWithBody generates requests for GoalsUpdate with any type of body
-func NewGoalsUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewGoalsUpdateRequestWithBody(server string, id string, params *GoalsUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5211,6 +6170,28 @@ func NewGoalsUpdateRequestWithBody(server string, id string, contentType string,
 		return nil, err
 	}
 
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
 	req, err := http.NewRequest("PUT", queryURL.String(), body)
 	if err != nil {
 		return nil, err
@@ -5222,7 +6203,7 @@ func NewGoalsUpdateRequestWithBody(server string, id string, contentType string,
 }
 
 // NewGoalsAttachmentsCreateRequestWithBody generates requests for GoalsAttachmentsCreate with any type of body
-func NewGoalsAttachmentsCreateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewGoalsAttachmentsCreateRequestWithBody(server string, id string, params *GoalsAttachmentsCreateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5245,6 +6226,28 @@ func NewGoalsAttachmentsCreateRequestWithBody(server string, id string, contentT
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("POST", queryURL.String(), body)
@@ -5278,6 +6281,22 @@ func NewMembershipsListRequest(server string, params *MembershipsListParams) (*h
 
 	if params != nil {
 		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
 
 		if params.Limit != nil {
 
@@ -5355,7 +6374,7 @@ func NewMembershipsListRequest(server string, params *MembershipsListParams) (*h
 }
 
 // NewMembershipsRetrieveRequest generates requests for MembershipsRetrieve
-func NewMembershipsRetrieveRequest(server string, id string) (*http.Request, error) {
+func NewMembershipsRetrieveRequest(server string, id string, params *MembershipsRetrieveParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5378,6 +6397,28 @@ func NewMembershipsRetrieveRequest(server string, id string) (*http.Request, err
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -5409,6 +6450,22 @@ func NewSpacesListRequest(server string, params *SpacesListParams) (*http.Reques
 
 	if params != nil {
 		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
 
 		if params.Limit != nil {
 
@@ -5470,29 +6527,29 @@ func NewSpacesListRequest(server string, params *SpacesListParams) (*http.Reques
 }
 
 // NewSpacesCreateRequest calls the generic SpacesCreate builder with application/json body
-func NewSpacesCreateRequest(server string, body SpacesCreateJSONRequestBody) (*http.Request, error) {
+func NewSpacesCreateRequest(server string, params *SpacesCreateParams, body SpacesCreateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewSpacesCreateRequestWithBody(server, "application/json", bodyReader)
+	return NewSpacesCreateRequestWithBody(server, params, "application/json", bodyReader)
 }
 
 // NewSpacesCreateRequestWithFormdataBody calls the generic SpacesCreate builder with application/x-www-form-urlencoded body
-func NewSpacesCreateRequestWithFormdataBody(server string, body SpacesCreateFormdataRequestBody) (*http.Request, error) {
+func NewSpacesCreateRequestWithFormdataBody(server string, params *SpacesCreateParams, body SpacesCreateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewSpacesCreateRequestWithBody(server, "application/x-www-form-urlencoded", bodyReader)
+	return NewSpacesCreateRequestWithBody(server, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewSpacesCreateRequestWithBody generates requests for SpacesCreate with any type of body
-func NewSpacesCreateRequestWithBody(server string, contentType string, body io.Reader) (*http.Request, error) {
+func NewSpacesCreateRequestWithBody(server string, params *SpacesCreateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -5508,6 +6565,28 @@ func NewSpacesCreateRequestWithBody(server string, contentType string, body io.R
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("POST", queryURL.String(), body)
@@ -5555,7 +6634,7 @@ func NewSpacesDestroyRequest(server string, id string) (*http.Request, error) {
 }
 
 // NewSpacesRetrieveRequest generates requests for SpacesRetrieve
-func NewSpacesRetrieveRequest(server string, id string) (*http.Request, error) {
+func NewSpacesRetrieveRequest(server string, id string, params *SpacesRetrieveParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5578,6 +6657,28 @@ func NewSpacesRetrieveRequest(server string, id string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -5589,29 +6690,29 @@ func NewSpacesRetrieveRequest(server string, id string) (*http.Request, error) {
 }
 
 // NewSpacesPartialUpdateRequest calls the generic SpacesPartialUpdate builder with application/json body
-func NewSpacesPartialUpdateRequest(server string, id string, body SpacesPartialUpdateJSONRequestBody) (*http.Request, error) {
+func NewSpacesPartialUpdateRequest(server string, id string, params *SpacesPartialUpdateParams, body SpacesPartialUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewSpacesPartialUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewSpacesPartialUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewSpacesPartialUpdateRequestWithFormdataBody calls the generic SpacesPartialUpdate builder with application/x-www-form-urlencoded body
-func NewSpacesPartialUpdateRequestWithFormdataBody(server string, id string, body SpacesPartialUpdateFormdataRequestBody) (*http.Request, error) {
+func NewSpacesPartialUpdateRequestWithFormdataBody(server string, id string, params *SpacesPartialUpdateParams, body SpacesPartialUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewSpacesPartialUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewSpacesPartialUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewSpacesPartialUpdateRequestWithBody generates requests for SpacesPartialUpdate with any type of body
-func NewSpacesPartialUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewSpacesPartialUpdateRequestWithBody(server string, id string, params *SpacesPartialUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5634,6 +6735,28 @@ func NewSpacesPartialUpdateRequestWithBody(server string, id string, contentType
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PATCH", queryURL.String(), body)
@@ -5647,29 +6770,29 @@ func NewSpacesPartialUpdateRequestWithBody(server string, id string, contentType
 }
 
 // NewSpacesUpdateRequest calls the generic SpacesUpdate builder with application/json body
-func NewSpacesUpdateRequest(server string, id string, body SpacesUpdateJSONRequestBody) (*http.Request, error) {
+func NewSpacesUpdateRequest(server string, id string, params *SpacesUpdateParams, body SpacesUpdateJSONRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	buf, err := json.Marshal(body)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = bytes.NewReader(buf)
-	return NewSpacesUpdateRequestWithBody(server, id, "application/json", bodyReader)
+	return NewSpacesUpdateRequestWithBody(server, id, params, "application/json", bodyReader)
 }
 
 // NewSpacesUpdateRequestWithFormdataBody calls the generic SpacesUpdate builder with application/x-www-form-urlencoded body
-func NewSpacesUpdateRequestWithFormdataBody(server string, id string, body SpacesUpdateFormdataRequestBody) (*http.Request, error) {
+func NewSpacesUpdateRequestWithFormdataBody(server string, id string, params *SpacesUpdateParams, body SpacesUpdateFormdataRequestBody) (*http.Request, error) {
 	var bodyReader io.Reader
 	bodyStr, err := runtime.MarshalForm(body, nil)
 	if err != nil {
 		return nil, err
 	}
 	bodyReader = strings.NewReader(bodyStr.Encode())
-	return NewSpacesUpdateRequestWithBody(server, id, "application/x-www-form-urlencoded", bodyReader)
+	return NewSpacesUpdateRequestWithBody(server, id, params, "application/x-www-form-urlencoded", bodyReader)
 }
 
 // NewSpacesUpdateRequestWithBody generates requests for SpacesUpdate with any type of body
-func NewSpacesUpdateRequestWithBody(server string, id string, contentType string, body io.Reader) (*http.Request, error) {
+func NewSpacesUpdateRequestWithBody(server string, id string, params *SpacesUpdateParams, contentType string, body io.Reader) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5692,6 +6815,28 @@ func NewSpacesUpdateRequestWithBody(server string, id string, contentType string
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("PUT", queryURL.String(), body)
@@ -5729,6 +6874,22 @@ func NewUsersListRequest(server string, params *UsersListParams) (*http.Request,
 		if params.Email != nil {
 
 			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "email", runtime.ParamLocationQuery, *params.Email); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
 				return nil, err
 			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
 				return nil, err
@@ -5802,7 +6963,7 @@ func NewUsersListRequest(server string, params *UsersListParams) (*http.Request,
 }
 
 // NewUsersMeRetrieveRequest generates requests for UsersMeRetrieve
-func NewUsersMeRetrieveRequest(server string) (*http.Request, error) {
+func NewUsersMeRetrieveRequest(server string, params *UsersMeRetrieveParams) (*http.Request, error) {
 	var err error
 
 	serverURL, err := url.Parse(server)
@@ -5820,6 +6981,28 @@ func NewUsersMeRetrieveRequest(server string) (*http.Request, error) {
 		return nil, err
 	}
 
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
 	if err != nil {
 		return nil, err
@@ -5829,7 +7012,7 @@ func NewUsersMeRetrieveRequest(server string) (*http.Request, error) {
 }
 
 // NewUsersRetrieveRequest generates requests for UsersRetrieve
-func NewUsersRetrieveRequest(server string, id string) (*http.Request, error) {
+func NewUsersRetrieveRequest(server string, id string, params *UsersRetrieveParams) (*http.Request, error) {
 	var err error
 
 	var pathParam0 string
@@ -5852,6 +7035,28 @@ func NewUsersRetrieveRequest(server string, id string) (*http.Request, error) {
 	queryURL, err := serverURL.Parse(operationPath)
 	if err != nil {
 		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Fields != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "fields", runtime.ParamLocationQuery, *params.Fields); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
 	}
 
 	req, err := http.NewRequest("GET", queryURL.String(), nil)
@@ -5909,238 +7114,238 @@ type ClientWithResponsesInterface interface {
 	BoardsListWithResponse(ctx context.Context, params *BoardsListParams, reqEditors ...RequestEditorFn) (*BoardsListResponse, error)
 
 	// BoardsCreateWithBodyWithResponse request with any body
-	BoardsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error)
+	BoardsCreateWithBodyWithResponse(ctx context.Context, params *BoardsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error)
 
-	BoardsCreateWithResponse(ctx context.Context, body BoardsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error)
+	BoardsCreateWithResponse(ctx context.Context, params *BoardsCreateParams, body BoardsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error)
 
-	BoardsCreateWithFormdataBodyWithResponse(ctx context.Context, body BoardsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error)
+	BoardsCreateWithFormdataBodyWithResponse(ctx context.Context, params *BoardsCreateParams, body BoardsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error)
 
 	// BoardsDestroyWithResponse request
 	BoardsDestroyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*BoardsDestroyResponse, error)
 
 	// BoardsRetrieveWithResponse request
-	BoardsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*BoardsRetrieveResponse, error)
+	BoardsRetrieveWithResponse(ctx context.Context, id string, params *BoardsRetrieveParams, reqEditors ...RequestEditorFn) (*BoardsRetrieveResponse, error)
 
 	// BoardsPartialUpdateWithBodyWithResponse request with any body
-	BoardsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error)
+	BoardsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *BoardsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error)
 
-	BoardsPartialUpdateWithResponse(ctx context.Context, id string, body BoardsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error)
+	BoardsPartialUpdateWithResponse(ctx context.Context, id string, params *BoardsPartialUpdateParams, body BoardsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error)
 
-	BoardsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body BoardsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error)
+	BoardsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *BoardsPartialUpdateParams, body BoardsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error)
 
 	// BoardsUpdateWithBodyWithResponse request with any body
-	BoardsUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error)
+	BoardsUpdateWithBodyWithResponse(ctx context.Context, id string, params *BoardsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error)
 
-	BoardsUpdateWithResponse(ctx context.Context, id string, body BoardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error)
+	BoardsUpdateWithResponse(ctx context.Context, id string, params *BoardsUpdateParams, body BoardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error)
 
-	BoardsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body BoardsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error)
+	BoardsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *BoardsUpdateParams, body BoardsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error)
 
 	// BucketsListWithResponse request
 	BucketsListWithResponse(ctx context.Context, params *BucketsListParams, reqEditors ...RequestEditorFn) (*BucketsListResponse, error)
 
 	// BucketsCreateWithBodyWithResponse request with any body
-	BucketsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error)
+	BucketsCreateWithBodyWithResponse(ctx context.Context, params *BucketsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error)
 
-	BucketsCreateWithResponse(ctx context.Context, body BucketsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error)
+	BucketsCreateWithResponse(ctx context.Context, params *BucketsCreateParams, body BucketsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error)
 
-	BucketsCreateWithFormdataBodyWithResponse(ctx context.Context, body BucketsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error)
+	BucketsCreateWithFormdataBodyWithResponse(ctx context.Context, params *BucketsCreateParams, body BucketsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error)
 
 	// BucketsDestroyWithResponse request
 	BucketsDestroyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*BucketsDestroyResponse, error)
 
 	// BucketsRetrieveWithResponse request
-	BucketsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*BucketsRetrieveResponse, error)
+	BucketsRetrieveWithResponse(ctx context.Context, id string, params *BucketsRetrieveParams, reqEditors ...RequestEditorFn) (*BucketsRetrieveResponse, error)
 
 	// BucketsPartialUpdateWithBodyWithResponse request with any body
-	BucketsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error)
+	BucketsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *BucketsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error)
 
-	BucketsPartialUpdateWithResponse(ctx context.Context, id string, body BucketsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error)
+	BucketsPartialUpdateWithResponse(ctx context.Context, id string, params *BucketsPartialUpdateParams, body BucketsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error)
 
-	BucketsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body BucketsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error)
+	BucketsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *BucketsPartialUpdateParams, body BucketsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error)
 
 	// BucketsUpdateWithBodyWithResponse request with any body
-	BucketsUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error)
+	BucketsUpdateWithBodyWithResponse(ctx context.Context, id string, params *BucketsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error)
 
-	BucketsUpdateWithResponse(ctx context.Context, id string, body BucketsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error)
+	BucketsUpdateWithResponse(ctx context.Context, id string, params *BucketsUpdateParams, body BucketsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error)
 
-	BucketsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body BucketsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error)
+	BucketsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *BucketsUpdateParams, body BucketsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error)
 
 	// CommentsListWithResponse request
 	CommentsListWithResponse(ctx context.Context, params *CommentsListParams, reqEditors ...RequestEditorFn) (*CommentsListResponse, error)
 
 	// CommentsCreateWithBodyWithResponse request with any body
-	CommentsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error)
+	CommentsCreateWithBodyWithResponse(ctx context.Context, params *CommentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error)
 
-	CommentsCreateWithResponse(ctx context.Context, body CommentsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error)
+	CommentsCreateWithResponse(ctx context.Context, params *CommentsCreateParams, body CommentsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error)
 
-	CommentsCreateWithFormdataBodyWithResponse(ctx context.Context, body CommentsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error)
+	CommentsCreateWithFormdataBodyWithResponse(ctx context.Context, params *CommentsCreateParams, body CommentsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error)
 
 	// CommentsDestroyWithResponse request
 	CommentsDestroyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*CommentsDestroyResponse, error)
 
 	// CommentsRetrieveWithResponse request
-	CommentsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*CommentsRetrieveResponse, error)
+	CommentsRetrieveWithResponse(ctx context.Context, id string, params *CommentsRetrieveParams, reqEditors ...RequestEditorFn) (*CommentsRetrieveResponse, error)
 
 	// CommentsPartialUpdateWithBodyWithResponse request with any body
-	CommentsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error)
+	CommentsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *CommentsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error)
 
-	CommentsPartialUpdateWithResponse(ctx context.Context, id string, body CommentsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error)
+	CommentsPartialUpdateWithResponse(ctx context.Context, id string, params *CommentsPartialUpdateParams, body CommentsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error)
 
-	CommentsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body CommentsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error)
+	CommentsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *CommentsPartialUpdateParams, body CommentsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error)
 
 	// CommentsUpdateWithBodyWithResponse request with any body
-	CommentsUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error)
+	CommentsUpdateWithBodyWithResponse(ctx context.Context, id string, params *CommentsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error)
 
-	CommentsUpdateWithResponse(ctx context.Context, id string, body CommentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error)
+	CommentsUpdateWithResponse(ctx context.Context, id string, params *CommentsUpdateParams, body CommentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error)
 
-	CommentsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body CommentsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error)
+	CommentsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *CommentsUpdateParams, body CommentsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error)
 
 	// CommentsAttachmentsCreateWithBodyWithResponse request with any body
-	CommentsAttachmentsCreateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsAttachmentsCreateResponse, error)
+	CommentsAttachmentsCreateWithBodyWithResponse(ctx context.Context, id string, params *CommentsAttachmentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsAttachmentsCreateResponse, error)
 
 	// EventsListWithResponse request
 	EventsListWithResponse(ctx context.Context, params *EventsListParams, reqEditors ...RequestEditorFn) (*EventsListResponse, error)
 
 	// EventsRetrieveWithResponse request
-	EventsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*EventsRetrieveResponse, error)
+	EventsRetrieveWithResponse(ctx context.Context, id string, params *EventsRetrieveParams, reqEditors ...RequestEditorFn) (*EventsRetrieveResponse, error)
 
 	// FolderGoalsListWithResponse request
 	FolderGoalsListWithResponse(ctx context.Context, params *FolderGoalsListParams, reqEditors ...RequestEditorFn) (*FolderGoalsListResponse, error)
 
 	// FolderGoalsCreateWithBodyWithResponse request with any body
-	FolderGoalsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error)
+	FolderGoalsCreateWithBodyWithResponse(ctx context.Context, params *FolderGoalsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error)
 
-	FolderGoalsCreateWithResponse(ctx context.Context, body FolderGoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error)
+	FolderGoalsCreateWithResponse(ctx context.Context, params *FolderGoalsCreateParams, body FolderGoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error)
 
-	FolderGoalsCreateWithFormdataBodyWithResponse(ctx context.Context, body FolderGoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error)
+	FolderGoalsCreateWithFormdataBodyWithResponse(ctx context.Context, params *FolderGoalsCreateParams, body FolderGoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error)
 
 	// FolderGoalsDestroyWithResponse request
 	FolderGoalsDestroyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*FolderGoalsDestroyResponse, error)
 
 	// FolderGoalsRetrieveWithResponse request
-	FolderGoalsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*FolderGoalsRetrieveResponse, error)
+	FolderGoalsRetrieveWithResponse(ctx context.Context, id string, params *FolderGoalsRetrieveParams, reqEditors ...RequestEditorFn) (*FolderGoalsRetrieveResponse, error)
 
 	// FolderGoalsPartialUpdateWithBodyWithResponse request with any body
-	FolderGoalsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error)
+	FolderGoalsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error)
 
-	FolderGoalsPartialUpdateWithResponse(ctx context.Context, id string, body FolderGoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error)
+	FolderGoalsPartialUpdateWithResponse(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, body FolderGoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error)
 
-	FolderGoalsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body FolderGoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error)
+	FolderGoalsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, body FolderGoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error)
 
 	// FolderGoalsUpdateWithBodyWithResponse request with any body
-	FolderGoalsUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error)
+	FolderGoalsUpdateWithBodyWithResponse(ctx context.Context, id string, params *FolderGoalsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error)
 
-	FolderGoalsUpdateWithResponse(ctx context.Context, id string, body FolderGoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error)
+	FolderGoalsUpdateWithResponse(ctx context.Context, id string, params *FolderGoalsUpdateParams, body FolderGoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error)
 
-	FolderGoalsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body FolderGoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error)
+	FolderGoalsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *FolderGoalsUpdateParams, body FolderGoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error)
 
 	// FoldersListWithResponse request
 	FoldersListWithResponse(ctx context.Context, params *FoldersListParams, reqEditors ...RequestEditorFn) (*FoldersListResponse, error)
 
 	// FoldersCreateWithBodyWithResponse request with any body
-	FoldersCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error)
+	FoldersCreateWithBodyWithResponse(ctx context.Context, params *FoldersCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error)
 
-	FoldersCreateWithResponse(ctx context.Context, body FoldersCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error)
+	FoldersCreateWithResponse(ctx context.Context, params *FoldersCreateParams, body FoldersCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error)
 
-	FoldersCreateWithFormdataBodyWithResponse(ctx context.Context, body FoldersCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error)
+	FoldersCreateWithFormdataBodyWithResponse(ctx context.Context, params *FoldersCreateParams, body FoldersCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error)
 
 	// FoldersDestroyWithResponse request
 	FoldersDestroyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*FoldersDestroyResponse, error)
 
 	// FoldersRetrieveWithResponse request
-	FoldersRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*FoldersRetrieveResponse, error)
+	FoldersRetrieveWithResponse(ctx context.Context, id string, params *FoldersRetrieveParams, reqEditors ...RequestEditorFn) (*FoldersRetrieveResponse, error)
 
 	// FoldersPartialUpdateWithBodyWithResponse request with any body
-	FoldersPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error)
+	FoldersPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *FoldersPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error)
 
-	FoldersPartialUpdateWithResponse(ctx context.Context, id string, body FoldersPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error)
+	FoldersPartialUpdateWithResponse(ctx context.Context, id string, params *FoldersPartialUpdateParams, body FoldersPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error)
 
-	FoldersPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body FoldersPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error)
+	FoldersPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *FoldersPartialUpdateParams, body FoldersPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error)
 
 	// FoldersUpdateWithBodyWithResponse request with any body
-	FoldersUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error)
+	FoldersUpdateWithBodyWithResponse(ctx context.Context, id string, params *FoldersUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error)
 
-	FoldersUpdateWithResponse(ctx context.Context, id string, body FoldersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error)
+	FoldersUpdateWithResponse(ctx context.Context, id string, params *FoldersUpdateParams, body FoldersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error)
 
-	FoldersUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body FoldersUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error)
+	FoldersUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *FoldersUpdateParams, body FoldersUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error)
 
 	// GoalsListWithResponse request
 	GoalsListWithResponse(ctx context.Context, params *GoalsListParams, reqEditors ...RequestEditorFn) (*GoalsListResponse, error)
 
 	// GoalsCreateWithBodyWithResponse request with any body
-	GoalsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error)
+	GoalsCreateWithBodyWithResponse(ctx context.Context, params *GoalsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error)
 
-	GoalsCreateWithResponse(ctx context.Context, body GoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error)
+	GoalsCreateWithResponse(ctx context.Context, params *GoalsCreateParams, body GoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error)
 
-	GoalsCreateWithFormdataBodyWithResponse(ctx context.Context, body GoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error)
+	GoalsCreateWithFormdataBodyWithResponse(ctx context.Context, params *GoalsCreateParams, body GoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error)
 
 	// GoalsDestroyWithResponse request
 	GoalsDestroyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GoalsDestroyResponse, error)
 
 	// GoalsRetrieveWithResponse request
-	GoalsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GoalsRetrieveResponse, error)
+	GoalsRetrieveWithResponse(ctx context.Context, id string, params *GoalsRetrieveParams, reqEditors ...RequestEditorFn) (*GoalsRetrieveResponse, error)
 
 	// GoalsPartialUpdateWithBodyWithResponse request with any body
-	GoalsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error)
+	GoalsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *GoalsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error)
 
-	GoalsPartialUpdateWithResponse(ctx context.Context, id string, body GoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error)
+	GoalsPartialUpdateWithResponse(ctx context.Context, id string, params *GoalsPartialUpdateParams, body GoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error)
 
-	GoalsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body GoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error)
+	GoalsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *GoalsPartialUpdateParams, body GoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error)
 
 	// GoalsUpdateWithBodyWithResponse request with any body
-	GoalsUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error)
+	GoalsUpdateWithBodyWithResponse(ctx context.Context, id string, params *GoalsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error)
 
-	GoalsUpdateWithResponse(ctx context.Context, id string, body GoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error)
+	GoalsUpdateWithResponse(ctx context.Context, id string, params *GoalsUpdateParams, body GoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error)
 
-	GoalsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body GoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error)
+	GoalsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *GoalsUpdateParams, body GoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error)
 
 	// GoalsAttachmentsCreateWithBodyWithResponse request with any body
-	GoalsAttachmentsCreateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsAttachmentsCreateResponse, error)
+	GoalsAttachmentsCreateWithBodyWithResponse(ctx context.Context, id string, params *GoalsAttachmentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsAttachmentsCreateResponse, error)
 
 	// MembershipsListWithResponse request
 	MembershipsListWithResponse(ctx context.Context, params *MembershipsListParams, reqEditors ...RequestEditorFn) (*MembershipsListResponse, error)
 
 	// MembershipsRetrieveWithResponse request
-	MembershipsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*MembershipsRetrieveResponse, error)
+	MembershipsRetrieveWithResponse(ctx context.Context, id string, params *MembershipsRetrieveParams, reqEditors ...RequestEditorFn) (*MembershipsRetrieveResponse, error)
 
 	// SpacesListWithResponse request
 	SpacesListWithResponse(ctx context.Context, params *SpacesListParams, reqEditors ...RequestEditorFn) (*SpacesListResponse, error)
 
 	// SpacesCreateWithBodyWithResponse request with any body
-	SpacesCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error)
+	SpacesCreateWithBodyWithResponse(ctx context.Context, params *SpacesCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error)
 
-	SpacesCreateWithResponse(ctx context.Context, body SpacesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error)
+	SpacesCreateWithResponse(ctx context.Context, params *SpacesCreateParams, body SpacesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error)
 
-	SpacesCreateWithFormdataBodyWithResponse(ctx context.Context, body SpacesCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error)
+	SpacesCreateWithFormdataBodyWithResponse(ctx context.Context, params *SpacesCreateParams, body SpacesCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error)
 
 	// SpacesDestroyWithResponse request
 	SpacesDestroyWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SpacesDestroyResponse, error)
 
 	// SpacesRetrieveWithResponse request
-	SpacesRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SpacesRetrieveResponse, error)
+	SpacesRetrieveWithResponse(ctx context.Context, id string, params *SpacesRetrieveParams, reqEditors ...RequestEditorFn) (*SpacesRetrieveResponse, error)
 
 	// SpacesPartialUpdateWithBodyWithResponse request with any body
-	SpacesPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error)
+	SpacesPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *SpacesPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error)
 
-	SpacesPartialUpdateWithResponse(ctx context.Context, id string, body SpacesPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error)
+	SpacesPartialUpdateWithResponse(ctx context.Context, id string, params *SpacesPartialUpdateParams, body SpacesPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error)
 
-	SpacesPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body SpacesPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error)
+	SpacesPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *SpacesPartialUpdateParams, body SpacesPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error)
 
 	// SpacesUpdateWithBodyWithResponse request with any body
-	SpacesUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error)
+	SpacesUpdateWithBodyWithResponse(ctx context.Context, id string, params *SpacesUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error)
 
-	SpacesUpdateWithResponse(ctx context.Context, id string, body SpacesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error)
+	SpacesUpdateWithResponse(ctx context.Context, id string, params *SpacesUpdateParams, body SpacesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error)
 
-	SpacesUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body SpacesUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error)
+	SpacesUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *SpacesUpdateParams, body SpacesUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error)
 
 	// UsersListWithResponse request
 	UsersListWithResponse(ctx context.Context, params *UsersListParams, reqEditors ...RequestEditorFn) (*UsersListResponse, error)
 
 	// UsersMeRetrieveWithResponse request
-	UsersMeRetrieveWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*UsersMeRetrieveResponse, error)
+	UsersMeRetrieveWithResponse(ctx context.Context, params *UsersMeRetrieveParams, reqEditors ...RequestEditorFn) (*UsersMeRetrieveResponse, error)
 
 	// UsersRetrieveWithResponse request
-	UsersRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*UsersRetrieveResponse, error)
+	UsersRetrieveWithResponse(ctx context.Context, id string, params *UsersRetrieveParams, reqEditors ...RequestEditorFn) (*UsersRetrieveResponse, error)
 }
 
 type BoardsListResponse struct {
@@ -7266,24 +8471,24 @@ func (c *ClientWithResponses) BoardsListWithResponse(ctx context.Context, params
 }
 
 // BoardsCreateWithBodyWithResponse request with arbitrary body returning *BoardsCreateResponse
-func (c *ClientWithResponses) BoardsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error) {
-	rsp, err := c.BoardsCreateWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) BoardsCreateWithBodyWithResponse(ctx context.Context, params *BoardsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error) {
+	rsp, err := c.BoardsCreateWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBoardsCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BoardsCreateWithResponse(ctx context.Context, body BoardsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error) {
-	rsp, err := c.BoardsCreate(ctx, body, reqEditors...)
+func (c *ClientWithResponses) BoardsCreateWithResponse(ctx context.Context, params *BoardsCreateParams, body BoardsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error) {
+	rsp, err := c.BoardsCreate(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBoardsCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BoardsCreateWithFormdataBodyWithResponse(ctx context.Context, body BoardsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error) {
-	rsp, err := c.BoardsCreateWithFormdataBody(ctx, body, reqEditors...)
+func (c *ClientWithResponses) BoardsCreateWithFormdataBodyWithResponse(ctx context.Context, params *BoardsCreateParams, body BoardsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsCreateResponse, error) {
+	rsp, err := c.BoardsCreateWithFormdataBody(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7300,8 +8505,8 @@ func (c *ClientWithResponses) BoardsDestroyWithResponse(ctx context.Context, id 
 }
 
 // BoardsRetrieveWithResponse request returning *BoardsRetrieveResponse
-func (c *ClientWithResponses) BoardsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*BoardsRetrieveResponse, error) {
-	rsp, err := c.BoardsRetrieve(ctx, id, reqEditors...)
+func (c *ClientWithResponses) BoardsRetrieveWithResponse(ctx context.Context, id string, params *BoardsRetrieveParams, reqEditors ...RequestEditorFn) (*BoardsRetrieveResponse, error) {
+	rsp, err := c.BoardsRetrieve(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7309,24 +8514,24 @@ func (c *ClientWithResponses) BoardsRetrieveWithResponse(ctx context.Context, id
 }
 
 // BoardsPartialUpdateWithBodyWithResponse request with arbitrary body returning *BoardsPartialUpdateResponse
-func (c *ClientWithResponses) BoardsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error) {
-	rsp, err := c.BoardsPartialUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) BoardsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *BoardsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error) {
+	rsp, err := c.BoardsPartialUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBoardsPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BoardsPartialUpdateWithResponse(ctx context.Context, id string, body BoardsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error) {
-	rsp, err := c.BoardsPartialUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) BoardsPartialUpdateWithResponse(ctx context.Context, id string, params *BoardsPartialUpdateParams, body BoardsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error) {
+	rsp, err := c.BoardsPartialUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBoardsPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BoardsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body BoardsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error) {
-	rsp, err := c.BoardsPartialUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) BoardsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *BoardsPartialUpdateParams, body BoardsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsPartialUpdateResponse, error) {
+	rsp, err := c.BoardsPartialUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7334,24 +8539,24 @@ func (c *ClientWithResponses) BoardsPartialUpdateWithFormdataBodyWithResponse(ct
 }
 
 // BoardsUpdateWithBodyWithResponse request with arbitrary body returning *BoardsUpdateResponse
-func (c *ClientWithResponses) BoardsUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error) {
-	rsp, err := c.BoardsUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) BoardsUpdateWithBodyWithResponse(ctx context.Context, id string, params *BoardsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error) {
+	rsp, err := c.BoardsUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBoardsUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BoardsUpdateWithResponse(ctx context.Context, id string, body BoardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error) {
-	rsp, err := c.BoardsUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) BoardsUpdateWithResponse(ctx context.Context, id string, params *BoardsUpdateParams, body BoardsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error) {
+	rsp, err := c.BoardsUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBoardsUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BoardsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body BoardsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error) {
-	rsp, err := c.BoardsUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) BoardsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *BoardsUpdateParams, body BoardsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BoardsUpdateResponse, error) {
+	rsp, err := c.BoardsUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7368,24 +8573,24 @@ func (c *ClientWithResponses) BucketsListWithResponse(ctx context.Context, param
 }
 
 // BucketsCreateWithBodyWithResponse request with arbitrary body returning *BucketsCreateResponse
-func (c *ClientWithResponses) BucketsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error) {
-	rsp, err := c.BucketsCreateWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) BucketsCreateWithBodyWithResponse(ctx context.Context, params *BucketsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error) {
+	rsp, err := c.BucketsCreateWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBucketsCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BucketsCreateWithResponse(ctx context.Context, body BucketsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error) {
-	rsp, err := c.BucketsCreate(ctx, body, reqEditors...)
+func (c *ClientWithResponses) BucketsCreateWithResponse(ctx context.Context, params *BucketsCreateParams, body BucketsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error) {
+	rsp, err := c.BucketsCreate(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBucketsCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BucketsCreateWithFormdataBodyWithResponse(ctx context.Context, body BucketsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error) {
-	rsp, err := c.BucketsCreateWithFormdataBody(ctx, body, reqEditors...)
+func (c *ClientWithResponses) BucketsCreateWithFormdataBodyWithResponse(ctx context.Context, params *BucketsCreateParams, body BucketsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsCreateResponse, error) {
+	rsp, err := c.BucketsCreateWithFormdataBody(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7402,8 +8607,8 @@ func (c *ClientWithResponses) BucketsDestroyWithResponse(ctx context.Context, id
 }
 
 // BucketsRetrieveWithResponse request returning *BucketsRetrieveResponse
-func (c *ClientWithResponses) BucketsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*BucketsRetrieveResponse, error) {
-	rsp, err := c.BucketsRetrieve(ctx, id, reqEditors...)
+func (c *ClientWithResponses) BucketsRetrieveWithResponse(ctx context.Context, id string, params *BucketsRetrieveParams, reqEditors ...RequestEditorFn) (*BucketsRetrieveResponse, error) {
+	rsp, err := c.BucketsRetrieve(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7411,24 +8616,24 @@ func (c *ClientWithResponses) BucketsRetrieveWithResponse(ctx context.Context, i
 }
 
 // BucketsPartialUpdateWithBodyWithResponse request with arbitrary body returning *BucketsPartialUpdateResponse
-func (c *ClientWithResponses) BucketsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error) {
-	rsp, err := c.BucketsPartialUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) BucketsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *BucketsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error) {
+	rsp, err := c.BucketsPartialUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBucketsPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BucketsPartialUpdateWithResponse(ctx context.Context, id string, body BucketsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error) {
-	rsp, err := c.BucketsPartialUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) BucketsPartialUpdateWithResponse(ctx context.Context, id string, params *BucketsPartialUpdateParams, body BucketsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error) {
+	rsp, err := c.BucketsPartialUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBucketsPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BucketsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body BucketsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error) {
-	rsp, err := c.BucketsPartialUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) BucketsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *BucketsPartialUpdateParams, body BucketsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsPartialUpdateResponse, error) {
+	rsp, err := c.BucketsPartialUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7436,24 +8641,24 @@ func (c *ClientWithResponses) BucketsPartialUpdateWithFormdataBodyWithResponse(c
 }
 
 // BucketsUpdateWithBodyWithResponse request with arbitrary body returning *BucketsUpdateResponse
-func (c *ClientWithResponses) BucketsUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error) {
-	rsp, err := c.BucketsUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) BucketsUpdateWithBodyWithResponse(ctx context.Context, id string, params *BucketsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error) {
+	rsp, err := c.BucketsUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBucketsUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BucketsUpdateWithResponse(ctx context.Context, id string, body BucketsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error) {
-	rsp, err := c.BucketsUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) BucketsUpdateWithResponse(ctx context.Context, id string, params *BucketsUpdateParams, body BucketsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error) {
+	rsp, err := c.BucketsUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseBucketsUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) BucketsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body BucketsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error) {
-	rsp, err := c.BucketsUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) BucketsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *BucketsUpdateParams, body BucketsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*BucketsUpdateResponse, error) {
+	rsp, err := c.BucketsUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7470,24 +8675,24 @@ func (c *ClientWithResponses) CommentsListWithResponse(ctx context.Context, para
 }
 
 // CommentsCreateWithBodyWithResponse request with arbitrary body returning *CommentsCreateResponse
-func (c *ClientWithResponses) CommentsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error) {
-	rsp, err := c.CommentsCreateWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) CommentsCreateWithBodyWithResponse(ctx context.Context, params *CommentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error) {
+	rsp, err := c.CommentsCreateWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseCommentsCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) CommentsCreateWithResponse(ctx context.Context, body CommentsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error) {
-	rsp, err := c.CommentsCreate(ctx, body, reqEditors...)
+func (c *ClientWithResponses) CommentsCreateWithResponse(ctx context.Context, params *CommentsCreateParams, body CommentsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error) {
+	rsp, err := c.CommentsCreate(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseCommentsCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) CommentsCreateWithFormdataBodyWithResponse(ctx context.Context, body CommentsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error) {
-	rsp, err := c.CommentsCreateWithFormdataBody(ctx, body, reqEditors...)
+func (c *ClientWithResponses) CommentsCreateWithFormdataBodyWithResponse(ctx context.Context, params *CommentsCreateParams, body CommentsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsCreateResponse, error) {
+	rsp, err := c.CommentsCreateWithFormdataBody(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7504,8 +8709,8 @@ func (c *ClientWithResponses) CommentsDestroyWithResponse(ctx context.Context, i
 }
 
 // CommentsRetrieveWithResponse request returning *CommentsRetrieveResponse
-func (c *ClientWithResponses) CommentsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*CommentsRetrieveResponse, error) {
-	rsp, err := c.CommentsRetrieve(ctx, id, reqEditors...)
+func (c *ClientWithResponses) CommentsRetrieveWithResponse(ctx context.Context, id string, params *CommentsRetrieveParams, reqEditors ...RequestEditorFn) (*CommentsRetrieveResponse, error) {
+	rsp, err := c.CommentsRetrieve(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7513,24 +8718,24 @@ func (c *ClientWithResponses) CommentsRetrieveWithResponse(ctx context.Context, 
 }
 
 // CommentsPartialUpdateWithBodyWithResponse request with arbitrary body returning *CommentsPartialUpdateResponse
-func (c *ClientWithResponses) CommentsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error) {
-	rsp, err := c.CommentsPartialUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) CommentsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *CommentsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error) {
+	rsp, err := c.CommentsPartialUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseCommentsPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) CommentsPartialUpdateWithResponse(ctx context.Context, id string, body CommentsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error) {
-	rsp, err := c.CommentsPartialUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) CommentsPartialUpdateWithResponse(ctx context.Context, id string, params *CommentsPartialUpdateParams, body CommentsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error) {
+	rsp, err := c.CommentsPartialUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseCommentsPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) CommentsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body CommentsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error) {
-	rsp, err := c.CommentsPartialUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) CommentsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *CommentsPartialUpdateParams, body CommentsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsPartialUpdateResponse, error) {
+	rsp, err := c.CommentsPartialUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7538,24 +8743,24 @@ func (c *ClientWithResponses) CommentsPartialUpdateWithFormdataBodyWithResponse(
 }
 
 // CommentsUpdateWithBodyWithResponse request with arbitrary body returning *CommentsUpdateResponse
-func (c *ClientWithResponses) CommentsUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error) {
-	rsp, err := c.CommentsUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) CommentsUpdateWithBodyWithResponse(ctx context.Context, id string, params *CommentsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error) {
+	rsp, err := c.CommentsUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseCommentsUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) CommentsUpdateWithResponse(ctx context.Context, id string, body CommentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error) {
-	rsp, err := c.CommentsUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) CommentsUpdateWithResponse(ctx context.Context, id string, params *CommentsUpdateParams, body CommentsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error) {
+	rsp, err := c.CommentsUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseCommentsUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) CommentsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body CommentsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error) {
-	rsp, err := c.CommentsUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) CommentsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *CommentsUpdateParams, body CommentsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*CommentsUpdateResponse, error) {
+	rsp, err := c.CommentsUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7563,8 +8768,8 @@ func (c *ClientWithResponses) CommentsUpdateWithFormdataBodyWithResponse(ctx con
 }
 
 // CommentsAttachmentsCreateWithBodyWithResponse request with arbitrary body returning *CommentsAttachmentsCreateResponse
-func (c *ClientWithResponses) CommentsAttachmentsCreateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsAttachmentsCreateResponse, error) {
-	rsp, err := c.CommentsAttachmentsCreateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) CommentsAttachmentsCreateWithBodyWithResponse(ctx context.Context, id string, params *CommentsAttachmentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*CommentsAttachmentsCreateResponse, error) {
+	rsp, err := c.CommentsAttachmentsCreateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7581,8 +8786,8 @@ func (c *ClientWithResponses) EventsListWithResponse(ctx context.Context, params
 }
 
 // EventsRetrieveWithResponse request returning *EventsRetrieveResponse
-func (c *ClientWithResponses) EventsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*EventsRetrieveResponse, error) {
-	rsp, err := c.EventsRetrieve(ctx, id, reqEditors...)
+func (c *ClientWithResponses) EventsRetrieveWithResponse(ctx context.Context, id string, params *EventsRetrieveParams, reqEditors ...RequestEditorFn) (*EventsRetrieveResponse, error) {
+	rsp, err := c.EventsRetrieve(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7599,24 +8804,24 @@ func (c *ClientWithResponses) FolderGoalsListWithResponse(ctx context.Context, p
 }
 
 // FolderGoalsCreateWithBodyWithResponse request with arbitrary body returning *FolderGoalsCreateResponse
-func (c *ClientWithResponses) FolderGoalsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error) {
-	rsp, err := c.FolderGoalsCreateWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) FolderGoalsCreateWithBodyWithResponse(ctx context.Context, params *FolderGoalsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error) {
+	rsp, err := c.FolderGoalsCreateWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFolderGoalsCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FolderGoalsCreateWithResponse(ctx context.Context, body FolderGoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error) {
-	rsp, err := c.FolderGoalsCreate(ctx, body, reqEditors...)
+func (c *ClientWithResponses) FolderGoalsCreateWithResponse(ctx context.Context, params *FolderGoalsCreateParams, body FolderGoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error) {
+	rsp, err := c.FolderGoalsCreate(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFolderGoalsCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FolderGoalsCreateWithFormdataBodyWithResponse(ctx context.Context, body FolderGoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error) {
-	rsp, err := c.FolderGoalsCreateWithFormdataBody(ctx, body, reqEditors...)
+func (c *ClientWithResponses) FolderGoalsCreateWithFormdataBodyWithResponse(ctx context.Context, params *FolderGoalsCreateParams, body FolderGoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsCreateResponse, error) {
+	rsp, err := c.FolderGoalsCreateWithFormdataBody(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7633,8 +8838,8 @@ func (c *ClientWithResponses) FolderGoalsDestroyWithResponse(ctx context.Context
 }
 
 // FolderGoalsRetrieveWithResponse request returning *FolderGoalsRetrieveResponse
-func (c *ClientWithResponses) FolderGoalsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*FolderGoalsRetrieveResponse, error) {
-	rsp, err := c.FolderGoalsRetrieve(ctx, id, reqEditors...)
+func (c *ClientWithResponses) FolderGoalsRetrieveWithResponse(ctx context.Context, id string, params *FolderGoalsRetrieveParams, reqEditors ...RequestEditorFn) (*FolderGoalsRetrieveResponse, error) {
+	rsp, err := c.FolderGoalsRetrieve(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7642,24 +8847,24 @@ func (c *ClientWithResponses) FolderGoalsRetrieveWithResponse(ctx context.Contex
 }
 
 // FolderGoalsPartialUpdateWithBodyWithResponse request with arbitrary body returning *FolderGoalsPartialUpdateResponse
-func (c *ClientWithResponses) FolderGoalsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error) {
-	rsp, err := c.FolderGoalsPartialUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) FolderGoalsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error) {
+	rsp, err := c.FolderGoalsPartialUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFolderGoalsPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FolderGoalsPartialUpdateWithResponse(ctx context.Context, id string, body FolderGoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error) {
-	rsp, err := c.FolderGoalsPartialUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) FolderGoalsPartialUpdateWithResponse(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, body FolderGoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error) {
+	rsp, err := c.FolderGoalsPartialUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFolderGoalsPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FolderGoalsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body FolderGoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error) {
-	rsp, err := c.FolderGoalsPartialUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) FolderGoalsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *FolderGoalsPartialUpdateParams, body FolderGoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsPartialUpdateResponse, error) {
+	rsp, err := c.FolderGoalsPartialUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7667,24 +8872,24 @@ func (c *ClientWithResponses) FolderGoalsPartialUpdateWithFormdataBodyWithRespon
 }
 
 // FolderGoalsUpdateWithBodyWithResponse request with arbitrary body returning *FolderGoalsUpdateResponse
-func (c *ClientWithResponses) FolderGoalsUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error) {
-	rsp, err := c.FolderGoalsUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) FolderGoalsUpdateWithBodyWithResponse(ctx context.Context, id string, params *FolderGoalsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error) {
+	rsp, err := c.FolderGoalsUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFolderGoalsUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FolderGoalsUpdateWithResponse(ctx context.Context, id string, body FolderGoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error) {
-	rsp, err := c.FolderGoalsUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) FolderGoalsUpdateWithResponse(ctx context.Context, id string, params *FolderGoalsUpdateParams, body FolderGoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error) {
+	rsp, err := c.FolderGoalsUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFolderGoalsUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FolderGoalsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body FolderGoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error) {
-	rsp, err := c.FolderGoalsUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) FolderGoalsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *FolderGoalsUpdateParams, body FolderGoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FolderGoalsUpdateResponse, error) {
+	rsp, err := c.FolderGoalsUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7701,24 +8906,24 @@ func (c *ClientWithResponses) FoldersListWithResponse(ctx context.Context, param
 }
 
 // FoldersCreateWithBodyWithResponse request with arbitrary body returning *FoldersCreateResponse
-func (c *ClientWithResponses) FoldersCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error) {
-	rsp, err := c.FoldersCreateWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) FoldersCreateWithBodyWithResponse(ctx context.Context, params *FoldersCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error) {
+	rsp, err := c.FoldersCreateWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFoldersCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FoldersCreateWithResponse(ctx context.Context, body FoldersCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error) {
-	rsp, err := c.FoldersCreate(ctx, body, reqEditors...)
+func (c *ClientWithResponses) FoldersCreateWithResponse(ctx context.Context, params *FoldersCreateParams, body FoldersCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error) {
+	rsp, err := c.FoldersCreate(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFoldersCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FoldersCreateWithFormdataBodyWithResponse(ctx context.Context, body FoldersCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error) {
-	rsp, err := c.FoldersCreateWithFormdataBody(ctx, body, reqEditors...)
+func (c *ClientWithResponses) FoldersCreateWithFormdataBodyWithResponse(ctx context.Context, params *FoldersCreateParams, body FoldersCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersCreateResponse, error) {
+	rsp, err := c.FoldersCreateWithFormdataBody(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7735,8 +8940,8 @@ func (c *ClientWithResponses) FoldersDestroyWithResponse(ctx context.Context, id
 }
 
 // FoldersRetrieveWithResponse request returning *FoldersRetrieveResponse
-func (c *ClientWithResponses) FoldersRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*FoldersRetrieveResponse, error) {
-	rsp, err := c.FoldersRetrieve(ctx, id, reqEditors...)
+func (c *ClientWithResponses) FoldersRetrieveWithResponse(ctx context.Context, id string, params *FoldersRetrieveParams, reqEditors ...RequestEditorFn) (*FoldersRetrieveResponse, error) {
+	rsp, err := c.FoldersRetrieve(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7744,24 +8949,24 @@ func (c *ClientWithResponses) FoldersRetrieveWithResponse(ctx context.Context, i
 }
 
 // FoldersPartialUpdateWithBodyWithResponse request with arbitrary body returning *FoldersPartialUpdateResponse
-func (c *ClientWithResponses) FoldersPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error) {
-	rsp, err := c.FoldersPartialUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) FoldersPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *FoldersPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error) {
+	rsp, err := c.FoldersPartialUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFoldersPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FoldersPartialUpdateWithResponse(ctx context.Context, id string, body FoldersPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error) {
-	rsp, err := c.FoldersPartialUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) FoldersPartialUpdateWithResponse(ctx context.Context, id string, params *FoldersPartialUpdateParams, body FoldersPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error) {
+	rsp, err := c.FoldersPartialUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFoldersPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FoldersPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body FoldersPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error) {
-	rsp, err := c.FoldersPartialUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) FoldersPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *FoldersPartialUpdateParams, body FoldersPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersPartialUpdateResponse, error) {
+	rsp, err := c.FoldersPartialUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7769,24 +8974,24 @@ func (c *ClientWithResponses) FoldersPartialUpdateWithFormdataBodyWithResponse(c
 }
 
 // FoldersUpdateWithBodyWithResponse request with arbitrary body returning *FoldersUpdateResponse
-func (c *ClientWithResponses) FoldersUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error) {
-	rsp, err := c.FoldersUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) FoldersUpdateWithBodyWithResponse(ctx context.Context, id string, params *FoldersUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error) {
+	rsp, err := c.FoldersUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFoldersUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FoldersUpdateWithResponse(ctx context.Context, id string, body FoldersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error) {
-	rsp, err := c.FoldersUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) FoldersUpdateWithResponse(ctx context.Context, id string, params *FoldersUpdateParams, body FoldersUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error) {
+	rsp, err := c.FoldersUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseFoldersUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) FoldersUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body FoldersUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error) {
-	rsp, err := c.FoldersUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) FoldersUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *FoldersUpdateParams, body FoldersUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*FoldersUpdateResponse, error) {
+	rsp, err := c.FoldersUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7803,24 +9008,24 @@ func (c *ClientWithResponses) GoalsListWithResponse(ctx context.Context, params 
 }
 
 // GoalsCreateWithBodyWithResponse request with arbitrary body returning *GoalsCreateResponse
-func (c *ClientWithResponses) GoalsCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error) {
-	rsp, err := c.GoalsCreateWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) GoalsCreateWithBodyWithResponse(ctx context.Context, params *GoalsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error) {
+	rsp, err := c.GoalsCreateWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseGoalsCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) GoalsCreateWithResponse(ctx context.Context, body GoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error) {
-	rsp, err := c.GoalsCreate(ctx, body, reqEditors...)
+func (c *ClientWithResponses) GoalsCreateWithResponse(ctx context.Context, params *GoalsCreateParams, body GoalsCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error) {
+	rsp, err := c.GoalsCreate(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseGoalsCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) GoalsCreateWithFormdataBodyWithResponse(ctx context.Context, body GoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error) {
-	rsp, err := c.GoalsCreateWithFormdataBody(ctx, body, reqEditors...)
+func (c *ClientWithResponses) GoalsCreateWithFormdataBodyWithResponse(ctx context.Context, params *GoalsCreateParams, body GoalsCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsCreateResponse, error) {
+	rsp, err := c.GoalsCreateWithFormdataBody(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7837,8 +9042,8 @@ func (c *ClientWithResponses) GoalsDestroyWithResponse(ctx context.Context, id s
 }
 
 // GoalsRetrieveWithResponse request returning *GoalsRetrieveResponse
-func (c *ClientWithResponses) GoalsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*GoalsRetrieveResponse, error) {
-	rsp, err := c.GoalsRetrieve(ctx, id, reqEditors...)
+func (c *ClientWithResponses) GoalsRetrieveWithResponse(ctx context.Context, id string, params *GoalsRetrieveParams, reqEditors ...RequestEditorFn) (*GoalsRetrieveResponse, error) {
+	rsp, err := c.GoalsRetrieve(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7846,24 +9051,24 @@ func (c *ClientWithResponses) GoalsRetrieveWithResponse(ctx context.Context, id 
 }
 
 // GoalsPartialUpdateWithBodyWithResponse request with arbitrary body returning *GoalsPartialUpdateResponse
-func (c *ClientWithResponses) GoalsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error) {
-	rsp, err := c.GoalsPartialUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) GoalsPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *GoalsPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error) {
+	rsp, err := c.GoalsPartialUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseGoalsPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) GoalsPartialUpdateWithResponse(ctx context.Context, id string, body GoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error) {
-	rsp, err := c.GoalsPartialUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) GoalsPartialUpdateWithResponse(ctx context.Context, id string, params *GoalsPartialUpdateParams, body GoalsPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error) {
+	rsp, err := c.GoalsPartialUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseGoalsPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) GoalsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body GoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error) {
-	rsp, err := c.GoalsPartialUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) GoalsPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *GoalsPartialUpdateParams, body GoalsPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsPartialUpdateResponse, error) {
+	rsp, err := c.GoalsPartialUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7871,24 +9076,24 @@ func (c *ClientWithResponses) GoalsPartialUpdateWithFormdataBodyWithResponse(ctx
 }
 
 // GoalsUpdateWithBodyWithResponse request with arbitrary body returning *GoalsUpdateResponse
-func (c *ClientWithResponses) GoalsUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error) {
-	rsp, err := c.GoalsUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) GoalsUpdateWithBodyWithResponse(ctx context.Context, id string, params *GoalsUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error) {
+	rsp, err := c.GoalsUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseGoalsUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) GoalsUpdateWithResponse(ctx context.Context, id string, body GoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error) {
-	rsp, err := c.GoalsUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) GoalsUpdateWithResponse(ctx context.Context, id string, params *GoalsUpdateParams, body GoalsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error) {
+	rsp, err := c.GoalsUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseGoalsUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) GoalsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body GoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error) {
-	rsp, err := c.GoalsUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) GoalsUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *GoalsUpdateParams, body GoalsUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*GoalsUpdateResponse, error) {
+	rsp, err := c.GoalsUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7896,8 +9101,8 @@ func (c *ClientWithResponses) GoalsUpdateWithFormdataBodyWithResponse(ctx contex
 }
 
 // GoalsAttachmentsCreateWithBodyWithResponse request with arbitrary body returning *GoalsAttachmentsCreateResponse
-func (c *ClientWithResponses) GoalsAttachmentsCreateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsAttachmentsCreateResponse, error) {
-	rsp, err := c.GoalsAttachmentsCreateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) GoalsAttachmentsCreateWithBodyWithResponse(ctx context.Context, id string, params *GoalsAttachmentsCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*GoalsAttachmentsCreateResponse, error) {
+	rsp, err := c.GoalsAttachmentsCreateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7914,8 +9119,8 @@ func (c *ClientWithResponses) MembershipsListWithResponse(ctx context.Context, p
 }
 
 // MembershipsRetrieveWithResponse request returning *MembershipsRetrieveResponse
-func (c *ClientWithResponses) MembershipsRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*MembershipsRetrieveResponse, error) {
-	rsp, err := c.MembershipsRetrieve(ctx, id, reqEditors...)
+func (c *ClientWithResponses) MembershipsRetrieveWithResponse(ctx context.Context, id string, params *MembershipsRetrieveParams, reqEditors ...RequestEditorFn) (*MembershipsRetrieveResponse, error) {
+	rsp, err := c.MembershipsRetrieve(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7932,24 +9137,24 @@ func (c *ClientWithResponses) SpacesListWithResponse(ctx context.Context, params
 }
 
 // SpacesCreateWithBodyWithResponse request with arbitrary body returning *SpacesCreateResponse
-func (c *ClientWithResponses) SpacesCreateWithBodyWithResponse(ctx context.Context, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error) {
-	rsp, err := c.SpacesCreateWithBody(ctx, contentType, body, reqEditors...)
+func (c *ClientWithResponses) SpacesCreateWithBodyWithResponse(ctx context.Context, params *SpacesCreateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error) {
+	rsp, err := c.SpacesCreateWithBody(ctx, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseSpacesCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) SpacesCreateWithResponse(ctx context.Context, body SpacesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error) {
-	rsp, err := c.SpacesCreate(ctx, body, reqEditors...)
+func (c *ClientWithResponses) SpacesCreateWithResponse(ctx context.Context, params *SpacesCreateParams, body SpacesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error) {
+	rsp, err := c.SpacesCreate(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseSpacesCreateResponse(rsp)
 }
 
-func (c *ClientWithResponses) SpacesCreateWithFormdataBodyWithResponse(ctx context.Context, body SpacesCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error) {
-	rsp, err := c.SpacesCreateWithFormdataBody(ctx, body, reqEditors...)
+func (c *ClientWithResponses) SpacesCreateWithFormdataBodyWithResponse(ctx context.Context, params *SpacesCreateParams, body SpacesCreateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesCreateResponse, error) {
+	rsp, err := c.SpacesCreateWithFormdataBody(ctx, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7966,8 +9171,8 @@ func (c *ClientWithResponses) SpacesDestroyWithResponse(ctx context.Context, id 
 }
 
 // SpacesRetrieveWithResponse request returning *SpacesRetrieveResponse
-func (c *ClientWithResponses) SpacesRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*SpacesRetrieveResponse, error) {
-	rsp, err := c.SpacesRetrieve(ctx, id, reqEditors...)
+func (c *ClientWithResponses) SpacesRetrieveWithResponse(ctx context.Context, id string, params *SpacesRetrieveParams, reqEditors ...RequestEditorFn) (*SpacesRetrieveResponse, error) {
+	rsp, err := c.SpacesRetrieve(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -7975,24 +9180,24 @@ func (c *ClientWithResponses) SpacesRetrieveWithResponse(ctx context.Context, id
 }
 
 // SpacesPartialUpdateWithBodyWithResponse request with arbitrary body returning *SpacesPartialUpdateResponse
-func (c *ClientWithResponses) SpacesPartialUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error) {
-	rsp, err := c.SpacesPartialUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) SpacesPartialUpdateWithBodyWithResponse(ctx context.Context, id string, params *SpacesPartialUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error) {
+	rsp, err := c.SpacesPartialUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseSpacesPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) SpacesPartialUpdateWithResponse(ctx context.Context, id string, body SpacesPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error) {
-	rsp, err := c.SpacesPartialUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) SpacesPartialUpdateWithResponse(ctx context.Context, id string, params *SpacesPartialUpdateParams, body SpacesPartialUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error) {
+	rsp, err := c.SpacesPartialUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseSpacesPartialUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) SpacesPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body SpacesPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error) {
-	rsp, err := c.SpacesPartialUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) SpacesPartialUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *SpacesPartialUpdateParams, body SpacesPartialUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesPartialUpdateResponse, error) {
+	rsp, err := c.SpacesPartialUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -8000,24 +9205,24 @@ func (c *ClientWithResponses) SpacesPartialUpdateWithFormdataBodyWithResponse(ct
 }
 
 // SpacesUpdateWithBodyWithResponse request with arbitrary body returning *SpacesUpdateResponse
-func (c *ClientWithResponses) SpacesUpdateWithBodyWithResponse(ctx context.Context, id string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error) {
-	rsp, err := c.SpacesUpdateWithBody(ctx, id, contentType, body, reqEditors...)
+func (c *ClientWithResponses) SpacesUpdateWithBodyWithResponse(ctx context.Context, id string, params *SpacesUpdateParams, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error) {
+	rsp, err := c.SpacesUpdateWithBody(ctx, id, params, contentType, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseSpacesUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) SpacesUpdateWithResponse(ctx context.Context, id string, body SpacesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error) {
-	rsp, err := c.SpacesUpdate(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) SpacesUpdateWithResponse(ctx context.Context, id string, params *SpacesUpdateParams, body SpacesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error) {
+	rsp, err := c.SpacesUpdate(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
 	return ParseSpacesUpdateResponse(rsp)
 }
 
-func (c *ClientWithResponses) SpacesUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, body SpacesUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error) {
-	rsp, err := c.SpacesUpdateWithFormdataBody(ctx, id, body, reqEditors...)
+func (c *ClientWithResponses) SpacesUpdateWithFormdataBodyWithResponse(ctx context.Context, id string, params *SpacesUpdateParams, body SpacesUpdateFormdataRequestBody, reqEditors ...RequestEditorFn) (*SpacesUpdateResponse, error) {
+	rsp, err := c.SpacesUpdateWithFormdataBody(ctx, id, params, body, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -8034,8 +9239,8 @@ func (c *ClientWithResponses) UsersListWithResponse(ctx context.Context, params 
 }
 
 // UsersMeRetrieveWithResponse request returning *UsersMeRetrieveResponse
-func (c *ClientWithResponses) UsersMeRetrieveWithResponse(ctx context.Context, reqEditors ...RequestEditorFn) (*UsersMeRetrieveResponse, error) {
-	rsp, err := c.UsersMeRetrieve(ctx, reqEditors...)
+func (c *ClientWithResponses) UsersMeRetrieveWithResponse(ctx context.Context, params *UsersMeRetrieveParams, reqEditors ...RequestEditorFn) (*UsersMeRetrieveResponse, error) {
+	rsp, err := c.UsersMeRetrieve(ctx, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
@@ -8043,8 +9248,8 @@ func (c *ClientWithResponses) UsersMeRetrieveWithResponse(ctx context.Context, r
 }
 
 // UsersRetrieveWithResponse request returning *UsersRetrieveResponse
-func (c *ClientWithResponses) UsersRetrieveWithResponse(ctx context.Context, id string, reqEditors ...RequestEditorFn) (*UsersRetrieveResponse, error) {
-	rsp, err := c.UsersRetrieve(ctx, id, reqEditors...)
+func (c *ClientWithResponses) UsersRetrieveWithResponse(ctx context.Context, id string, params *UsersRetrieveParams, reqEditors ...RequestEditorFn) (*UsersRetrieveResponse, error) {
+	rsp, err := c.UsersRetrieve(ctx, id, params, reqEditors...)
 	if err != nil {
 		return nil, err
 	}
