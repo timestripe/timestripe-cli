@@ -48,6 +48,7 @@ func newBucketsListCmd() *cobra.Command {
 				p := &api.BucketsListParams{
 					Limit:   &limit,
 					Offset:  &offset,
+					Fields:  fieldsParam(cmd),
 					BoardId: strFlag(cmd, "board-id", boardID),
 					Search:  strFlag(cmd, "search", search),
 					Sort:    sortPtr,
@@ -75,11 +76,11 @@ func newBucketsListCmd() *cobra.Command {
 	cmd.Flags().StringVarP(&search, "search", "q", "", "case-insensitive search over name")
 	cmd.Flags().StringVar(&sort, "sort", "", "sort order; prefix with - for descending (e.g. -sequence_no)")
 	completeEnum(cmd, "sort", enumSortBuckets, false)
-	return cmd
+	return withFields[api.Bucket](cmd)
 }
 
 func newBucketsGetCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.Bucket](&cobra.Command{
 		Use:   "get <id>",
 		Short: "Retrieve a bucket by ID",
 		Args:  cobra.ExactArgs(1),
@@ -88,7 +89,7 @@ func newBucketsGetCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.BucketsRetrieveWithResponse(cmd.Context(), args[0])
+			resp, err := client.BucketsRetrieveWithResponse(cmd.Context(), args[0], &api.BucketsRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -97,7 +98,7 @@ func newBucketsGetCmd() *cobra.Command {
 			}
 			return renderOrFail(cmd, resp.JSON200, (&bucketTabular{[]api.Bucket{*resp.JSON200}}).build())
 		},
-	}
+	})
 }
 
 type bucketFields struct {
@@ -158,7 +159,7 @@ func newBucketsCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.BucketsCreateWithBodyWithResponse(cmd.Context(), ct, r)
+			resp, err := client.BucketsCreateWithBodyWithResponse(cmd.Context(), &api.BucketsCreateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -169,7 +170,7 @@ func newBucketsCreateCmd() *cobra.Command {
 		},
 	}
 	addBucketFields(cmd, &f)
-	return cmd
+	return withFields[api.Bucket](cmd)
 }
 
 func newBucketsUpdateCmd() *cobra.Command {
@@ -191,7 +192,7 @@ func newBucketsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.BucketsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], ct, r)
+			resp, err := client.BucketsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], &api.BucketsPartialUpdateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -202,7 +203,7 @@ func newBucketsUpdateCmd() *cobra.Command {
 		},
 	}
 	addBucketFields(cmd, &f)
-	return cmd
+	return withFields[api.Bucket](cmd)
 }
 
 func newBucketsDeleteCmd() *cobra.Command {

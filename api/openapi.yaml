@@ -5,8 +5,8 @@ info:
   description: "\nTimestripe is a unique planner with flexible time frames that allows\
     \ you to think strategically,\nhave a clear vision, and focus on things that are\
     \ really important to you.\n\nYou can manage API keys in [Settings](/settings/#api-keys).\n\
-    \nTo register an OAuth Client, contact us: help@timestripe.com\n\n[Open Timestripe\
-    \ →](/)\n\n[Get Timestripe CLI →](https://github.com/timestripe/timestripe-cli)\n\
+    \nTo register an OAuth Client, contact us: help@timestripe.com\n\n[Changelog](/api/#tag/changelog)\n\
+    \n[Open Timestripe →](/)\n\n[Get Timestripe CLI →](https://github.com/timestripe/timestripe-cli)\n\
     \    "
 paths:
   /boards/:
@@ -19,6 +19,15 @@ paths:
         description: Filter by archived. Accepts `true` or `false`.
         schema:
           type: boolean
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - name: limit
         required: false
         in: query
@@ -70,6 +79,16 @@ paths:
           description: ''
     post:
       operationId: boards_create
+      parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       tags:
       - Boards
       requestBody:
@@ -98,6 +117,15 @@ paths:
     get:
       operationId: boards_retrieve
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -118,6 +146,15 @@ paths:
     put:
       operationId: boards_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -150,6 +187,15 @@ paths:
     patch:
       operationId: boards_partial_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -204,6 +250,15 @@ paths:
         description: Filter by board code.
         schema:
           type: string
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - name: limit
         required: false
         in: query
@@ -249,6 +304,16 @@ paths:
           description: ''
     post:
       operationId: buckets_create
+      parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       tags:
       - Buckets
       requestBody:
@@ -277,6 +342,15 @@ paths:
     get:
       operationId: buckets_retrieve
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -297,6 +371,15 @@ paths:
     put:
       operationId: buckets_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -329,6 +412,15 @@ paths:
     patch:
       operationId: buckets_partial_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -391,6 +483,15 @@ paths:
         schema:
           type: string
           format: date-time
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - name: goal_id
         in: query
         required: false
@@ -460,6 +561,16 @@ paths:
           description: ''
     post:
       operationId: comments_create
+      parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       tags:
       - Comments
       requestBody:
@@ -488,6 +599,15 @@ paths:
     get:
       operationId: comments_retrieve
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -508,6 +628,15 @@ paths:
     put:
       operationId: comments_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -540,6 +669,15 @@ paths:
     patch:
       operationId: comments_partial_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -590,6 +728,15 @@ paths:
       description: Uploaded file is appended to the comment’s description as an inline
         image or link.
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -618,6 +765,15 @@ paths:
     get:
       operationId: events_list
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - name: from
         in: query
         required: false
@@ -718,6 +874,15 @@ paths:
     get:
       operationId: events_retrieve
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -739,6 +904,15 @@ paths:
     get:
       operationId: folder_goals_list
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - name: folder_id
         in: query
         required: false
@@ -788,6 +962,16 @@ paths:
           description: ''
     post:
       operationId: folder_goals_create
+      parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       tags:
       - Folder-Goals
       requestBody:
@@ -816,6 +1000,15 @@ paths:
     get:
       operationId: folder_goals_retrieve
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -836,6 +1029,15 @@ paths:
     put:
       operationId: folder_goals_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -868,6 +1070,15 @@ paths:
     patch:
       operationId: folder_goals_partial_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -916,6 +1127,15 @@ paths:
     get:
       operationId: folders_list
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - name: is_private
         in: query
         required: false
@@ -974,6 +1194,16 @@ paths:
           description: ''
     post:
       operationId: folders_create
+      parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       tags:
       - Folders
       requestBody:
@@ -1002,6 +1232,15 @@ paths:
     get:
       operationId: folders_retrieve
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1022,6 +1261,15 @@ paths:
     put:
       operationId: folders_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1054,6 +1302,15 @@ paths:
     patch:
       operationId: folders_partial_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1109,6 +1366,12 @@ paths:
           field is unset.
         schema:
           type: string
+      - name: board_id
+        in: query
+        required: false
+        description: Filter by bucket__board code.
+        schema:
+          type: string
       - name: bucket_id
         in: query
         required: false
@@ -1149,6 +1412,15 @@ paths:
         schema:
           type: string
           format: date
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - name: horizon
         in: query
         required: false
@@ -1248,6 +1520,16 @@ paths:
           description: ''
     post:
       operationId: goals_create
+      parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       tags:
       - Goals
       requestBody:
@@ -1276,6 +1558,15 @@ paths:
     get:
       operationId: goals_retrieve
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1296,6 +1587,15 @@ paths:
     put:
       operationId: goals_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1328,6 +1628,15 @@ paths:
     patch:
       operationId: goals_partial_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1378,6 +1687,15 @@ paths:
       description: Uploaded file is appended to the goal’s description as an inline
         image or link.
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1406,6 +1724,15 @@ paths:
     get:
       operationId: memberships_list
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - name: limit
         required: false
         in: query
@@ -1446,6 +1773,15 @@ paths:
     get:
       operationId: memberships_retrieve
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1467,6 +1803,15 @@ paths:
     get:
       operationId: spaces_list
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - name: limit
         required: false
         in: query
@@ -1499,6 +1844,16 @@ paths:
           description: ''
     post:
       operationId: spaces_create
+      parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       tags:
       - Spaces
       requestBody:
@@ -1526,6 +1881,15 @@ paths:
     get:
       operationId: spaces_retrieve
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1546,6 +1910,15 @@ paths:
     put:
       operationId: spaces_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1577,6 +1950,15 @@ paths:
     patch:
       operationId: spaces_partial_update
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1631,6 +2013,15 @@ paths:
         description: Exact match on email.
         schema:
           type: string
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - name: limit
         required: false
         in: query
@@ -1665,6 +2056,15 @@ paths:
     get:
       operationId: users_retrieve
       parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       - in: path
         name: id
         schema:
@@ -1685,6 +2085,16 @@ paths:
   /users/me/:
     get:
       operationId: users_me_retrieve
+      parameters:
+      - in: query
+        name: fields
+        schema:
+          type: string
+        description: Comma-separated top-level fields to return. Omit for all fields.
+        examples:
+          GoalFields:
+            value: id,name,description
+            summary: Goal fields
       tags:
       - Users
       security:
@@ -1734,6 +2144,9 @@ components:
           minimum: -2147483648
         archived:
           type: boolean
+        public:
+          type: boolean
+          description: Whether the board is available to anyone with its URL.
         created_datetime:
           type: string
           format: date-time
@@ -1793,7 +2206,12 @@ components:
           readOnly: true
         description:
           type: string
-          description: Markdown-formatted text.
+          description: 'Markdown-formatted text. To attach files, send multipart/form-data
+            with the files in a repeated attachments field and reference each by filename:
+            ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf)
+            for a card with any file. Use angle brackets if the filename has spaces
+            or parentheses: ![](<attachment:my chart (1).png>). Filenames must be
+            unique within a request. You can reference a file more than once.'
         created_datetime:
           type: string
           format: date-time
@@ -2047,7 +2465,12 @@ components:
           maxLength: 250
         description:
           type: string
-          description: Markdown-formatted text.
+          description: 'Markdown-formatted text. To attach files, send multipart/form-data
+            with the files in a repeated attachments field and reference each by filename:
+            ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf)
+            for a card with any file. Use angle brackets if the filename has spaces
+            or parentheses: ![](<attachment:my chart (1).png>). Filenames must be
+            unique within a request. You can reference a file more than once.'
         color:
           enum:
           - '#ecce32'
@@ -2069,6 +2492,9 @@ components:
           nullable: true
         checked:
           type: boolean
+        public:
+          type: boolean
+          description: Whether the goal is available to anyone with its URL.
         horizon_sequence_no:
           type: integer
           maximum: 2147483647
@@ -2098,6 +2524,26 @@ components:
       - id
       - space_id
       - url
+    GoalsCounts:
+      type: object
+      properties:
+        not_done:
+          type: integer
+        done:
+          type: integer
+      required:
+      - done
+      - not_done
+    Level:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 200
+        is_pro:
+          type: boolean
+      required:
+      - name
     MagicLink:
       type: object
       properties:
@@ -2149,8 +2595,23 @@ components:
             * `VIEWER` - Viewer
           x-spec-enum-id: 8c80dc16c3f88cd5
           readOnly: true
+        name:
+          type: string
+          readOnly: true
+        image:
+          type: string
+          readOnly: true
+          nullable: true
+        goals_counts:
+          allOf:
+          - $ref: '#/components/schemas/GoalsCounts'
+          readOnly: true
+          description: Goals assigned to the member in this space.
       required:
+      - goals_counts
       - id
+      - image
+      - name
       - role
       - space_id
       - user_id
@@ -2419,6 +2880,9 @@ components:
           minimum: -2147483648
         archived:
           type: boolean
+        public:
+          type: boolean
+          description: Whether the board is available to anyone with its URL.
         created_datetime:
           type: string
           format: date-time
@@ -2468,7 +2932,12 @@ components:
           readOnly: true
         description:
           type: string
-          description: Markdown-formatted text.
+          description: 'Markdown-formatted text. To attach files, send multipart/form-data
+            with the files in a repeated attachments field and reference each by filename:
+            ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf)
+            for a card with any file. Use angle brackets if the filename has spaces
+            or parentheses: ![](<attachment:my chart (1).png>). Filenames must be
+            unique within a request. You can reference a file more than once.'
         created_datetime:
           type: string
           format: date-time
@@ -2581,7 +3050,12 @@ components:
           maxLength: 250
         description:
           type: string
-          description: Markdown-formatted text.
+          description: 'Markdown-formatted text. To attach files, send multipart/form-data
+            with the files in a repeated attachments field and reference each by filename:
+            ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf)
+            for a card with any file. Use angle brackets if the filename has spaces
+            or parentheses: ![](<attachment:my chart (1).png>). Filenames must be
+            unique within a request. You can reference a file more than once.'
         color:
           enum:
           - '#ecce32'
@@ -2603,6 +3077,9 @@ components:
           nullable: true
         checked:
           type: boolean
+        public:
+          type: boolean
+          description: Whether the goal is available to anyone with its URL.
         horizon_sequence_no:
           type: integer
           maximum: 2147483647
@@ -2644,6 +3121,21 @@ components:
           items:
             $ref: '#/components/schemas/MagicLink'
           readOnly: true
+        level:
+          allOf:
+          - $ref: '#/components/schemas/Level'
+          readOnly: true
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+          readOnly: true
+        new_events_count:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: Events made by others since the current user last viewed the
+            space's activity.
         url:
           type: string
           readOnly: true
@@ -2664,14 +3156,45 @@ components:
           items:
             $ref: '#/components/schemas/MagicLink'
           readOnly: true
+        level:
+          allOf:
+          - $ref: '#/components/schemas/Level'
+          readOnly: true
+        tags:
+          type: array
+          items:
+            $ref: '#/components/schemas/Tag'
+          readOnly: true
+        new_events_count:
+          type: integer
+          nullable: true
+          readOnly: true
+          description: Events made by others since the current user last viewed the
+            space's activity.
         url:
           type: string
           readOnly: true
       required:
       - id
       - image
+      - level
       - magic_links
+      - new_events_count
+      - tags
       - url
+    Tag:
+      type: object
+      properties:
+        name:
+          type: string
+          readOnly: true
+        goals_counts:
+          allOf:
+          - $ref: '#/components/schemas/GoalsCounts'
+          readOnly: true
+      required:
+      - goals_counts
+      - name
     User:
       type: object
       properties:
@@ -2722,3 +3245,125 @@ components:
             read_write: Read and write access
 servers:
 - url: /api/v3/
+tags:
+- name: Boards
+- name: Buckets
+- name: Comments
+- name: Events
+- name: Folder-Goals
+- name: Folders
+- name: Goals
+- name: Memberships
+- name: Spaces
+- name: Users
+- name: Changelog
+  description: |
+    ### 29 December 2026
+
+    `POST`, `PUT` and `PATCH` on `/goals/` and `/comments/` accept files in `multipart/form-data` as a repeated `attachments` field. Place them in `description` by filename: `![](attachment:chart.png)` for an inline PNG, JPEG or GIF, or `[file](attachment:report.pdf)` for a file card. Use angle brackets if the filename has spaces or parentheses: `![](<attachment:my chart (1).png>)`. Every file must be referenced, and filenames must be unique within a request.
+
+    `PATCH /goals/{id}/` accepts `space_id` to move a goal. Moves require write access to the destination. If `bucket_id`, `parent_id` or `assignee_id` is invalid there, replace it or set it to `null` in the same request.
+
+    `GET /goals/?board_id={id}` returns goals across all buckets on the board.
+
+    `POST /goals/` appends goals to the selected horizon period and unassigned goals to the unassigned list. Override these defaults with `horizon_sequence_no` and `assignee_sequence_no`, respectively.
+
+    `PATCH /goals/{id}/` keeps `start_time` and `end_time` when `date` changes, and clears them when the goal no longer has a `day` horizon.
+
+    `{"public": true}` makes a goal or board viewable by anyone with its URL.
+
+    Spaces expose `level` (owner’s plan), `tags[].goals_counts` and `new_events_count` (events by others since the caller last viewed space activity). `POST /spaces/` emits `SPACE_CREATED`.
+
+    Memberships expose `name`, `image` and `goals_counts` for assignments in the space. Tag and membership counts use `done` and `not_done`.
+
+    ### 20 November 2026
+
+    `GET`, `POST`, `PUT` and `PATCH` accept `fields` to select top-level response fields (e.g. `GET /goals/?fields=id,name`). Pagination metadata is unchanged. Empty or unknown field names return `400` before any write.
+
+    ### 12 October 2026
+
+    `/oauth/authorize/` accepts space-separated scopes. Requesting both `read_only` and `read_write` grants `read_write`.
+
+    ### 25 September 2026
+
+    Expired OAuth access tokens fail authentication with `Invalid token`.
+
+    ### 7 September 2026
+
+    `GET /goals/` supports `sort` on all four sequence fields. Prefix with `-` for descending order, e.g. `sort=-bucket_sequence_no`.
+
+    ### 24 August 2026
+
+    Added writable goal fields `horizon_sequence_no`, `bucket_sequence_no`, `subgoal_sequence_no` and `assignee_sequence_no` (Team and Inbox).
+
+    ### 8 May 2026
+
+    `POST /comments/{id}/attachments/` appends a file to the comment (`multipart/form-data`, field `file`). Returns `201` with no body.
+
+    ### 6 May 2026
+
+    **Breaking change.** Request and response fields, filters and sort keys use `snake_case`. Replace `spaceId` with `space_id` and `sort=-createdDatetime` with `sort=-created_datetime`.
+
+    ### 5 May 2026
+
+    `GET /events/` filters activity by `space_id`, `goal_id`, `user_id`, `type`, `from` (inclusive) and `to` (exclusive).
+
+    Added CRUD endpoints for `/comments/`, `/folders/` and `/folder-goals/`.
+
+    ### 4 May 2026
+
+    `POST /goals/{id}/attachments/` appends an image or link to the description (`multipart/form-data`, field `file`). Returns `201` with no body.
+
+    `POST /goals/` defaults `horizon` to `day` when `date` is set. On update, `{"date": null}` clears `horizon` unless explicitly supplied.
+
+    Space responses include `image`.
+
+    ### 29 April 2026
+
+    [API keys](/settings/#api-keys) support per-key scopes (`read_only` or `read_write`) and space access (`all_spaces` or `selected_spaces`).
+
+    ### 24 April 2026
+
+    Goal validation errors specify the required formats for `date` (`YYYY-MM-DD`), `start_time` and `end_time` (24-hour `HH:MM`).
+
+    ### 23 April 2026
+
+    Added `search` for goals, boards, buckets, spaces and users, and `sort` for goals, boards and buckets. `GET /memberships/` accepts `space_id` and `user_id` filters.
+
+    OAuth clients without a secret require PKCE. HTTP redirect URIs on `127.0.0.1` or `::1` allow dynamic ports.
+
+    ### 20 April 2026
+
+    **Breaking change.** List responses wrap items in `results`. Paginate with `limit` (default 50, maximum 500) and `offset`.
+
+    Added CRUD endpoints for `/boards/`, `/buckets/` and `/goals/`. Board and goal creation requires `space_id`. Both accept Markdown in `description`.
+
+    Added read-only endpoints for `/users/` and `/memberships/`.
+
+    `POST /oauth/token/` accepts client credentials via HTTP Basic authentication.
+
+    ### 14 April 2026
+
+    Added OAuth 2.0 authorization code flow with `read_only` and `read_write` scopes for all or selected spaces.
+
+    ### 5 August 2025
+
+    Added `POST` on `/spaces/` and `PUT`, `PATCH` and `DELETE` on `/spaces/{id}/`.
+
+    ### 22 June 2025
+
+    Added bearer API key authentication, `GET /users/me/`, `GET /spaces/` and `GET /spaces/{id}/`. Only space owners and admins receive `magic_links`.
+x-scalar-order:
+- api-1/description/introduction
+- api-1/tag/boards
+- api-1/tag/buckets
+- api-1/tag/comments
+- api-1/tag/events
+- api-1/tag/folder-goals
+- api-1/tag/folders
+- api-1/tag/goals
+- api-1/tag/memberships
+- api-1/tag/spaces
+- api-1/tag/users
+- api-1/models
+- api-1/tag/changelog

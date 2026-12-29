@@ -17,7 +17,7 @@ func newUsersCmd() *cobra.Command {
 }
 
 func newUsersMeCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.User](&cobra.Command{
 		Use:   "me",
 		Short: "Show the currently authenticated user",
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -25,7 +25,7 @@ func newUsersMeCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.UsersMeRetrieveWithResponse(cmd.Context())
+			resp, err := client.UsersMeRetrieveWithResponse(cmd.Context(), &api.UsersMeRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -35,7 +35,7 @@ func newUsersMeCmd() *cobra.Command {
 			tab := (&userTabular{Users: []api.User{*resp.JSON200}}).build()
 			return renderOrFail(cmd, resp.JSON200, tab)
 		},
-	}
+	})
 }
 
 func newUsersListCmd() *cobra.Command {
@@ -55,6 +55,7 @@ func newUsersListCmd() *cobra.Command {
 				p := &api.UsersListParams{
 					Limit:  &limit,
 					Offset: &offset,
+					Fields: fieldsParam(cmd),
 					Email:  strFlag(cmd, "email", email),
 					Search: strFlag(cmd, "search", search),
 				}
@@ -80,11 +81,11 @@ func newUsersListCmd() *cobra.Command {
 	addListFlags(cmd, &f)
 	cmd.Flags().StringVar(&email, "email", "", "filter by exact email match")
 	cmd.Flags().StringVarP(&search, "search", "q", "", "case-insensitive search over first name, last name, email")
-	return cmd
+	return withFields[api.User](cmd)
 }
 
 func newUsersGetCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.User](&cobra.Command{
 		Use:   "get <id>",
 		Short: "Retrieve a user by ID",
 		Args:  cobra.ExactArgs(1),
@@ -93,7 +94,7 @@ func newUsersGetCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.UsersRetrieveWithResponse(cmd.Context(), args[0])
+			resp, err := client.UsersRetrieveWithResponse(cmd.Context(), args[0], &api.UsersRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -103,7 +104,7 @@ func newUsersGetCmd() *cobra.Command {
 			tab := (&userTabular{Users: []api.User{*resp.JSON200}}).build()
 			return renderOrFail(cmd, resp.JSON200, tab)
 		},
-	}
+	})
 }
 
 type userTabular struct{ Users []api.User }

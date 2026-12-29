@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"fmt"
+	"io"
 
 	"github.com/spf13/cobra"
 
@@ -66,6 +67,7 @@ func newCommentsListCmd() *cobra.Command {
 				p := &api.CommentsListParams{
 					Limit:        &limit,
 					Offset:       &offset,
+					Fields:       fieldsParam(cmd),
 					GoalId:       strFlag(cmd, "goal-id", goalID),
 					SpaceId:      strFlag(cmd, "space-id", spaceID),
 					UserId:       strFlag(cmd, "user-id", userID),
@@ -103,11 +105,11 @@ func newCommentsListCmd() *cobra.Command {
 	cmd.Flags().StringVar(&modifiedTo, "modified-to", "", "exclusive upper bound on modified_datetime (YYYY-MM-DD or RFC3339)")
 	cmd.Flags().StringVar(&sortFlag, "sort", "", "sort order; prefix with - for descending (e.g. -modified_datetime)")
 	completeEnum(cmd, "sort", enumSortComments, false)
-	return cmd
+	return withFields[api.Comment](cmd)
 }
 
 func newCommentsGetCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.Comment](&cobra.Command{
 		Use:   "get <id>",
 		Short: "Retrieve a comment by ID",
 		Args:  cobra.ExactArgs(1),
@@ -116,7 +118,7 @@ func newCommentsGetCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.CommentsRetrieveWithResponse(cmd.Context(), args[0])
+			resp, err := client.CommentsRetrieveWithResponse(cmd.Context(), args[0], &api.CommentsRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -125,17 +127,19 @@ func newCommentsGetCmd() *cobra.Command {
 			}
 			return renderOrFail(cmd, resp.JSON200, (&commentTabular{[]api.Comment{*resp.JSON200}}).build())
 		},
-	}
+	})
 }
 
 type commentFields struct {
 	file, goalRef, description string
+	attach                     []string
 }
 
 func addCommentFields(cmd *cobra.Command, f *commentFields) {
 	cmd.Flags().StringVarP(&f.file, "file", "f", "", "JSON body file (or - for stdin); flags override its fields")
 	cmd.Flags().StringVar(&f.goalRef, "goal", "", "parent goal (ID or name)")
 	cmd.Flags().StringVar(&f.description, "description", "", "comment body (Markdown)")
+	addAttachFlag(cmd, &f.attach)
 }
 
 func (f *commentFields) build(cmd *cobra.Command, client *api.ClientWithResponses) (map[string]any, error) {
@@ -174,11 +178,11 @@ func newCommentsCreateCmd() *cobra.Command {
 					body["description"] = args[0]
 				}
 			}
-			ct, r, err := encodeJSONBody(body)
+			ct, r, err := encodeBody(body, f.attach, "comments", false)
 			if err != nil {
 				return err
 			}
-			resp, err := client.CommentsCreateWithBodyWithResponse(cmd.Context(), ct, r)
+			resp, err := client.CommentsCreateWithBodyWithResponse(cmd.Context(), &api.CommentsCreateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -189,7 +193,7 @@ func newCommentsCreateCmd() *cobra.Command {
 		},
 	}
 	addCommentFields(cmd, &f)
-	return cmd
+	return withFields[api.Comment](cmd)
 }
 
 func newCommentsUpdateCmd() *cobra.Command {
@@ -207,11 +211,11 @@ func newCommentsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			ct, r, err := encodeJSONBody(body)
+			ct, r, err := encodeBody(body, f.attach, "comments", true)
 			if err != nil {
 				return err
 			}
-			resp, err := client.CommentsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], ct, r)
+			resp, err := client.CommentsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], &api.CommentsPartialUpdateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -222,35 +226,29 @@ func newCommentsUpdateCmd() *cobra.Command {
 		},
 	}
 	addCommentFields(cmd, &f)
-	return cmd
+	return withFields[api.Comment](cmd)
 }
 
 func newCommentsAttachCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "attach <id> <file>",
-		Short: "Upload a file and append it to the comment's description",
-		Long: "Upload a file as an attachment on a comment. The file is appended " +
+		Use:   "attach <id> <file>...",
+		Short: "Upload files and append them to the comment's description",
+		Long: "Upload one or more files as attachments on a comment. Each is appended, in order, " +
 			"to the comment's description as an inline image or link. Use \"-\" " +
 			"for <file> to read from stdin.",
-		Args: cobra.ExactArgs(2),
+		Args: cobra.MinimumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := newAPIClient(cmd.Context())
 			if err != nil {
 				return err
 			}
-			ct, r, err := encodeMultipartFile(cmd, "file", args[1])
-			if err != nil {
-				return err
-			}
-			resp, err := client.CommentsAttachmentsCreateWithBodyWithResponse(cmd.Context(), args[0], ct, r)
-			if err != nil {
-				return err
-			}
-			if resp.StatusCode() < 200 || resp.StatusCode() >= 300 {
-				return apiError(resp.StatusCode(), resp.Body)
-			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Attached %s to comment %s\n", args[1], args[0])
-			return nil
+			return attachEach(cmd, "comment", args[0], args[1:], func(ct string, r io.Reader) (int, []byte, error) {
+				resp, err := client.CommentsAttachmentsCreateWithBodyWithResponse(cmd.Context(), args[0], nil, ct, r)
+				if err != nil {
+					return 0, nil, err
+				}
+				return resp.StatusCode(), resp.Body, nil
+			})
 		},
 	}
 }

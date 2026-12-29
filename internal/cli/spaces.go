@@ -40,6 +40,7 @@ func newSpacesListCmd() *cobra.Command {
 				p := &api.SpacesListParams{
 					Limit:  &limit,
 					Offset: &offset,
+					Fields: fieldsParam(cmd),
 					Search: strFlag(cmd, "search", search),
 				}
 				resp, err := client.SpacesListWithResponse(ctx, p)
@@ -62,11 +63,11 @@ func newSpacesListCmd() *cobra.Command {
 	}
 	addListFlags(cmd, &f)
 	cmd.Flags().StringVarP(&search, "search", "q", "", "case-insensitive search over name")
-	return cmd
+	return withFields[api.Space](cmd)
 }
 
 func newSpacesGetCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.Space](&cobra.Command{
 		Use:   "get <id>",
 		Short: "Retrieve a space by ID",
 		Args:  cobra.ExactArgs(1),
@@ -75,7 +76,7 @@ func newSpacesGetCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.SpacesRetrieveWithResponse(cmd.Context(), args[0])
+			resp, err := client.SpacesRetrieveWithResponse(cmd.Context(), args[0], &api.SpacesRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -84,7 +85,7 @@ func newSpacesGetCmd() *cobra.Command {
 			}
 			return renderOrFail(cmd, resp.JSON200, (&spaceTabular{[]api.Space{*resp.JSON200}}).build())
 		},
-	}
+	})
 }
 
 func newSpacesCreateCmd() *cobra.Command {
@@ -115,7 +116,7 @@ func newSpacesCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.SpacesCreateWithBodyWithResponse(cmd.Context(), ct, r)
+			resp, err := client.SpacesCreateWithBodyWithResponse(cmd.Context(), &api.SpacesCreateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -127,7 +128,7 @@ func newSpacesCreateCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVarP(&file, "file", "f", "", "JSON body file (or - for stdin); flags override its fields")
 	cmd.Flags().StringVarP(&name, "name", "n", "", "space name")
-	return cmd
+	return withFields[api.Space](cmd)
 }
 
 func newSpacesUpdateCmd() *cobra.Command {
@@ -151,7 +152,7 @@ func newSpacesUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.SpacesPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], ct, r)
+			resp, err := client.SpacesPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], &api.SpacesPartialUpdateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -163,7 +164,7 @@ func newSpacesUpdateCmd() *cobra.Command {
 	}
 	cmd.Flags().StringVarP(&file, "file", "f", "", "JSON body file (or - for stdin); flags override its fields")
 	cmd.Flags().StringVarP(&name, "name", "n", "", "space name")
-	return cmd
+	return withFields[api.Space](cmd)
 }
 
 func newSpacesDeleteCmd() *cobra.Command {
@@ -192,9 +193,15 @@ func newSpacesDeleteCmd() *cobra.Command {
 type spaceTabular struct{ Spaces []api.Space }
 
 func (s *spaceTabular) build() *output.Tabular {
-	t := &output.Tabular{Headers: []string{"ID", "NAME", "URL"}}
+	t := &output.Tabular{Headers: []string{"ID", "NAME", "URL", "PLAN", "NEW EVENTS"}}
 	for _, sp := range s.Spaces {
-		t.Rows = append(t.Rows, []string{ptrStr(sp.Id), ptrStr(sp.Name), ptrStr(sp.Url)})
+		plan := ""
+		if sp.Level != nil {
+			plan = sp.Level.Name
+		}
+		t.Rows = append(t.Rows, []string{
+			ptrStr(sp.Id), ptrStr(sp.Name), ptrStr(sp.Url), plan, ptrInt(sp.NewEventsCount),
+		})
 	}
 	return t
 }

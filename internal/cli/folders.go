@@ -50,6 +50,7 @@ func newFoldersListCmd() *cobra.Command {
 				p := &api.FoldersListParams{
 					Limit:     &limit,
 					Offset:    &offset,
+					Fields:    fieldsParam(cmd),
 					SpaceId:   strFlag(cmd, "space-id", spaceID),
 					UserId:    strFlag(cmd, "user-id", userID),
 					IsPrivate: boolFlag(cmd, "is-private", isPrivate),
@@ -79,11 +80,11 @@ func newFoldersListCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&isPrivate, "is-private", false, "filter by private state")
 	cmd.Flags().StringVar(&sortF, "sort", "", "sort order; prefix with - for descending (e.g. -sequence_no)")
 	completeEnum(cmd, "sort", enumSortFolders, false)
-	return cmd
+	return withFields[api.Folder](cmd)
 }
 
 func newFoldersGetCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.Folder](&cobra.Command{
 		Use:   "get <id>",
 		Short: "Retrieve a folder by ID",
 		Args:  cobra.ExactArgs(1),
@@ -92,7 +93,7 @@ func newFoldersGetCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.FoldersRetrieveWithResponse(cmd.Context(), args[0])
+			resp, err := client.FoldersRetrieveWithResponse(cmd.Context(), args[0], &api.FoldersRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -101,7 +102,7 @@ func newFoldersGetCmd() *cobra.Command {
 			}
 			return renderOrFail(cmd, resp.JSON200, (&folderTabular{[]api.Folder{*resp.JSON200}}).build())
 		},
-	}
+	})
 }
 
 type folderFields struct {
@@ -158,7 +159,7 @@ func newFoldersCreateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.FoldersCreateWithBodyWithResponse(cmd.Context(), ct, r)
+			resp, err := client.FoldersCreateWithBodyWithResponse(cmd.Context(), &api.FoldersCreateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -169,7 +170,7 @@ func newFoldersCreateCmd() *cobra.Command {
 		},
 	}
 	addFolderFields(cmd, &f)
-	return cmd
+	return withFields[api.Folder](cmd)
 }
 
 func newFoldersUpdateCmd() *cobra.Command {
@@ -191,7 +192,7 @@ func newFoldersUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.FoldersPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], ct, r)
+			resp, err := client.FoldersPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], &api.FoldersPartialUpdateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -202,7 +203,7 @@ func newFoldersUpdateCmd() *cobra.Command {
 		},
 	}
 	addFolderFields(cmd, &f)
-	return cmd
+	return withFields[api.Folder](cmd)
 }
 
 func newFoldersDeleteCmd() *cobra.Command {
@@ -283,6 +284,7 @@ func newFolderGoalsListCmd() *cobra.Command {
 				p := &api.FolderGoalsListParams{
 					Limit:    &limit,
 					Offset:   &offset,
+					Fields:   fieldsParam(cmd),
 					FolderId: strFlag(cmd, "folder-id", folderID),
 					GoalId:   strFlag(cmd, "goal-id", goalID),
 					Sort:     sortPtr,
@@ -310,11 +312,11 @@ func newFolderGoalsListCmd() *cobra.Command {
 	cmd.Flags().StringVar(&goalID, "goal-id", "", "filter by goal ID")
 	cmd.Flags().StringVar(&sortF, "sort", "", "sort order; prefix with - for descending (e.g. -sequence_no)")
 	completeEnum(cmd, "sort", enumSortFolderGoals, false)
-	return cmd
+	return withFields[api.FolderGoal](cmd)
 }
 
 func newFolderGoalsGetCmd() *cobra.Command {
-	return &cobra.Command{
+	return withFields[api.FolderGoal](&cobra.Command{
 		Use:   "get <id>",
 		Short: "Retrieve a folder-goal membership by ID",
 		Args:  cobra.ExactArgs(1),
@@ -323,7 +325,7 @@ func newFolderGoalsGetCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.FolderGoalsRetrieveWithResponse(cmd.Context(), args[0])
+			resp, err := client.FolderGoalsRetrieveWithResponse(cmd.Context(), args[0], &api.FolderGoalsRetrieveParams{Fields: fieldsParam(cmd)})
 			if err != nil {
 				return err
 			}
@@ -332,7 +334,7 @@ func newFolderGoalsGetCmd() *cobra.Command {
 			}
 			return renderOrFail(cmd, resp.JSON200, (&folderGoalTabular{[]api.FolderGoal{*resp.JSON200}}).build())
 		},
-	}
+	})
 }
 
 type folderGoalFields struct {
@@ -389,7 +391,7 @@ func newFolderGoalsAddCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.FolderGoalsCreateWithBodyWithResponse(cmd.Context(), ct, r)
+			resp, err := client.FolderGoalsCreateWithBodyWithResponse(cmd.Context(), &api.FolderGoalsCreateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -400,7 +402,7 @@ func newFolderGoalsAddCmd() *cobra.Command {
 		},
 	}
 	addFolderGoalFields(cmd, &f)
-	return cmd
+	return withFields[api.FolderGoal](cmd)
 }
 
 func newFolderGoalsUpdateCmd() *cobra.Command {
@@ -422,7 +424,7 @@ func newFolderGoalsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.FolderGoalsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], ct, r)
+			resp, err := client.FolderGoalsPartialUpdateWithBodyWithResponse(cmd.Context(), args[0], &api.FolderGoalsPartialUpdateParams{Fields: fieldsParam(cmd)}, ct, r)
 			if err != nil {
 				return err
 			}
@@ -433,7 +435,7 @@ func newFolderGoalsUpdateCmd() *cobra.Command {
 		},
 	}
 	addFolderGoalFields(cmd, &f)
-	return cmd
+	return withFields[api.FolderGoal](cmd)
 }
 
 func newFolderGoalsRemoveCmd() *cobra.Command {

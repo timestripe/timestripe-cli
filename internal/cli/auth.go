@@ -101,7 +101,7 @@ func newAuthWhoamiCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			resp, err := client.UsersMeRetrieveWithResponse(cmd.Context())
+			resp, err := client.UsersMeRetrieveWithResponse(cmd.Context(), nil)
 			if err != nil {
 				return err
 			}

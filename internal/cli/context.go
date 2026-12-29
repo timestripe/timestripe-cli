@@ -56,6 +56,16 @@ func renderOrFail(cmd *cobra.Command, v any, t *output.Tabular) error {
 	if err != nil {
 		return err
 	}
+	if fields := selectedFields(cmd); fields != nil {
+		item, err := project(v, fields)
+		if err != nil {
+			return err
+		}
+		v = item
+		if t, err = fieldsTabular([]map[string]any{item}, fields); err != nil {
+			return err
+		}
+	}
 	return output.Render(cmd.OutOrStdout(), f, v, t)
 }
 
@@ -67,7 +77,20 @@ func renderListOrFail[T any](cmd *cobra.Command, env *pagination.Envelope[T], of
 	if err != nil {
 		return err
 	}
-	if err := output.Render(cmd.OutOrStdout(), f, env, t); err != nil {
+	var v any = env
+	if fields := selectedFields(cmd); fields != nil {
+		items := make([]map[string]any, len(env.Items))
+		for i := range env.Items {
+			if items[i], err = project(env.Items[i], fields); err != nil {
+				return err
+			}
+		}
+		v = &pagination.Envelope[map[string]any]{PageInfo: env.PageInfo, Items: items}
+		if t, err = fieldsTabular(items, fields); err != nil {
+			return err
+		}
+	}
+	if err := output.Render(cmd.OutOrStdout(), f, v, t); err != nil {
 		return err
 	}
 	switch f {

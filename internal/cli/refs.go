@@ -184,7 +184,7 @@ func spaceResource(c *api.ClientWithResponses) resource[api.Space] {
 		kind:       "space",
 		searchable: true,
 		getByID: func(ctx context.Context, id string) (*api.Space, error) {
-			resp, err := c.SpacesRetrieveWithResponse(ctx, id)
+			resp, err := c.SpacesRetrieveWithResponse(ctx, id, nil)
 			if err != nil {
 				return nil, err
 			}
@@ -213,7 +213,7 @@ func boardResource(c *api.ClientWithResponses) resource[api.Board] {
 		kind:       "board",
 		searchable: true,
 		getByID: func(ctx context.Context, id string) (*api.Board, error) {
-			resp, err := c.BoardsRetrieveWithResponse(ctx, id)
+			resp, err := c.BoardsRetrieveWithResponse(ctx, id, nil)
 			if err != nil {
 				return nil, err
 			}
@@ -245,7 +245,7 @@ func bucketResource(c *api.ClientWithResponses) resource[api.Bucket] {
 		kind:       "bucket",
 		searchable: true,
 		getByID: func(ctx context.Context, id string) (*api.Bucket, error) {
-			resp, err := c.BucketsRetrieveWithResponse(ctx, id)
+			resp, err := c.BucketsRetrieveWithResponse(ctx, id, nil)
 			if err != nil {
 				return nil, err
 			}
@@ -277,7 +277,7 @@ func goalResource(c *api.ClientWithResponses) resource[api.Goal] {
 		kind:       "goal",
 		searchable: true,
 		getByID: func(ctx context.Context, id string) (*api.Goal, error) {
-			resp, err := c.GoalsRetrieveWithResponse(ctx, id)
+			resp, err := c.GoalsRetrieveWithResponse(ctx, id, nil)
 			if err != nil {
 				return nil, err
 			}
@@ -321,7 +321,7 @@ func folderResource(c *api.ClientWithResponses) resource[api.Folder] {
 		kind:       "folder",
 		searchable: false,
 		getByID: func(ctx context.Context, id string) (*api.Folder, error) {
-			resp, err := c.FoldersRetrieveWithResponse(ctx, id)
+			resp, err := c.FoldersRetrieveWithResponse(ctx, id, nil)
 			if err != nil {
 				return nil, err
 			}
@@ -366,7 +366,7 @@ func userResource(c *api.ClientWithResponses) resource[api.User] {
 		kind:       "user",
 		searchable: true,
 		getByID: func(ctx context.Context, id string) (*api.User, error) {
-			resp, err := c.UsersRetrieveWithResponse(ctx, id)
+			resp, err := c.UsersRetrieveWithResponse(ctx, id, nil)
 			if err != nil {
 				return nil, err
 			}
