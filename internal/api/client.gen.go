@@ -297,7 +297,7 @@ type Bucket struct {
 type Comment struct {
 	CreatedDatetime *time.Time `json:"created_datetime,omitempty"`
 
-	// Description Markdown-formatted text.
+	// Description Markdown-formatted text. To attach files, send multipart/form-data with the files in a repeated attachments field and reference each by filename: ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf) for a card with any file. Use angle brackets if the filename has spaces or parentheses: ![](<attachment:my chart (1).png>). Filenames must be unique within a request. You can reference a file more than once.
 	Description      string     `json:"description"`
 	GoalId           string     `json:"goal_id"`
 	Id               *string    `json:"id,omitempty"`
@@ -420,7 +420,7 @@ type Goal struct {
 	// Date ISO 8601 date (YYYY-MM-DD).
 	Date *openapi_types.Date `json:"date"`
 
-	// Description Markdown-formatted text.
+	// Description Markdown-formatted text. To attach files, send multipart/form-data with the files in a repeated attachments field and reference each by filename: ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf) for a card with any file. Use angle brackets if the filename has spaces or parentheses: ![](<attachment:my chart (1).png>). Filenames must be unique within a request. You can reference a file more than once.
 	Description *string `json:"description,omitempty"`
 
 	// EndTime Time in 24-hour HH:MM format.
@@ -642,7 +642,7 @@ type PatchedBucket struct {
 type PatchedComment struct {
 	CreatedDatetime *time.Time `json:"created_datetime,omitempty"`
 
-	// Description Markdown-formatted text.
+	// Description Markdown-formatted text. To attach files, send multipart/form-data with the files in a repeated attachments field and reference each by filename: ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf) for a card with any file. Use angle brackets if the filename has spaces or parentheses: ![](<attachment:my chart (1).png>). Filenames must be unique within a request. You can reference a file more than once.
 	Description      *string    `json:"description,omitempty"`
 	GoalId           *string    `json:"goal_id,omitempty"`
 	Id               *string    `json:"id,omitempty"`
@@ -693,7 +693,7 @@ type PatchedGoal struct {
 	// Date ISO 8601 date (YYYY-MM-DD).
 	Date *openapi_types.Date `json:"date"`
 
-	// Description Markdown-formatted text.
+	// Description Markdown-formatted text. To attach files, send multipart/form-data with the files in a repeated attachments field and reference each by filename: ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf) for a card with any file. Use angle brackets if the filename has spaces or parentheses: ![](<attachment:my chart (1).png>). Filenames must be unique within a request. You can reference a file more than once.
 	Description *string `json:"description,omitempty"`
 
 	// EndTime Time in 24-hour HH:MM format.

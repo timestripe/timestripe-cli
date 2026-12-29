@@ -2206,7 +2206,12 @@ components:
           readOnly: true
         description:
           type: string
-          description: Markdown-formatted text.
+          description: 'Markdown-formatted text. To attach files, send multipart/form-data
+            with the files in a repeated attachments field and reference each by filename:
+            ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf)
+            for a card with any file. Use angle brackets if the filename has spaces
+            or parentheses: ![](<attachment:my chart (1).png>). Filenames must be
+            unique within a request. You can reference a file more than once.'
         created_datetime:
           type: string
           format: date-time
@@ -2460,7 +2465,12 @@ components:
           maxLength: 250
         description:
           type: string
-          description: Markdown-formatted text.
+          description: 'Markdown-formatted text. To attach files, send multipart/form-data
+            with the files in a repeated attachments field and reference each by filename:
+            ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf)
+            for a card with any file. Use angle brackets if the filename has spaces
+            or parentheses: ![](<attachment:my chart (1).png>). Filenames must be
+            unique within a request. You can reference a file more than once.'
         color:
           enum:
           - '#ecce32'
@@ -2922,7 +2932,12 @@ components:
           readOnly: true
         description:
           type: string
-          description: Markdown-formatted text.
+          description: 'Markdown-formatted text. To attach files, send multipart/form-data
+            with the files in a repeated attachments field and reference each by filename:
+            ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf)
+            for a card with any file. Use angle brackets if the filename has spaces
+            or parentheses: ![](<attachment:my chart (1).png>). Filenames must be
+            unique within a request. You can reference a file more than once.'
         created_datetime:
           type: string
           format: date-time
@@ -3035,7 +3050,12 @@ components:
           maxLength: 250
         description:
           type: string
-          description: Markdown-formatted text.
+          description: 'Markdown-formatted text. To attach files, send multipart/form-data
+            with the files in a repeated attachments field and reference each by filename:
+            ![](attachment:chart.png) for an inline PNG, JPEG or GIF, or [file](attachment:report.pdf)
+            for a card with any file. Use angle brackets if the filename has spaces
+            or parentheses: ![](<attachment:my chart (1).png>). Filenames must be
+            unique within a request. You can reference a file more than once.'
         color:
           enum:
           - '#ecce32'
@@ -3239,6 +3259,8 @@ tags:
 - name: Changelog
   description: |
     ### 29 December 2026
+
+    `POST`, `PUT` and `PATCH` on `/goals/` and `/comments/` accept files in `multipart/form-data` as a repeated `attachments` field. Place them in `description` by filename: `![](attachment:chart.png)` for an inline PNG, JPEG or GIF, or `[file](attachment:report.pdf)` for a file card. Use angle brackets if the filename has spaces or parentheses: `![](<attachment:my chart (1).png>)`. Every file must be referenced, and filenames must be unique within a request.
 
     `PATCH /goals/{id}/` accepts `space_id` to move a goal. Moves require write access to the destination. If `bucket_id`, `parent_id` or `assignee_id` is invalid there, replace it or set it to `null` in the same request.
 

@@ -3,6 +3,7 @@ package cli
 import (
 	"context"
 	"fmt"
+	"io"
 
 	"github.com/spf13/cobra"
 
@@ -193,6 +194,7 @@ type goalFields struct {
 	spaceRef, bucketRef, assigneeRef, parentRef           string
 	description, horizon, color, date, startTime, endTime string
 	checked, public                                       bool
+	attach                                                []string
 
 	horizonSequenceNo, bucketSequenceNo   int
 	subgoalSequenceNo, assigneeSequenceNo int
@@ -212,6 +214,7 @@ func addGoalFields(cmd *cobra.Command, f *goalFields) {
 	cmd.Flags().StringVar(&f.startTime, "start-time", "", "start time of day (HH:MM, e.g. 09:00 or 9am), or none to clear")
 	cmd.Flags().StringVar(&f.endTime, "end-time", "", "end time of day (HH:MM, e.g. 17:30 or 5:30pm), or none to clear")
 	cmd.Flags().BoolVar(&f.checked, "checked", false, "whether the goal is checked/done")
+	addAttachFlag(cmd, &f.attach)
 	cmd.Flags().BoolVar(&f.public, "public", false, "whether anyone with the goal's URL can view it")
 	cmd.Flags().IntVar(&f.horizonSequenceNo, "horizon-sequence-no", 0, "sort order within the horizon")
 	cmd.Flags().IntVar(&f.bucketSequenceNo, "bucket-sequence-no", 0, "sort order within the parent bucket")
@@ -325,7 +328,7 @@ func newGoalsCreateCmd() *cobra.Command {
 			if len(args) == 1 {
 				body["name"] = args[0]
 			}
-			ct, r, err := encodeJSONBody(body)
+			ct, r, err := encodeBody(body, f.attach, "goals", false)
 			if err != nil {
 				return err
 			}
@@ -362,7 +365,7 @@ func newGoalsUpdateCmd() *cobra.Command {
 			if err != nil {
 				return err
 			}
-			ct, r, err := encodeJSONBody(body)
+			ct, r, err := encodeBody(body, f.attach, "goals", true)
 			if err != nil {
 				return err
 			}
@@ -382,30 +385,24 @@ func newGoalsUpdateCmd() *cobra.Command {
 
 func newGoalsAttachCmd() *cobra.Command {
 	return &cobra.Command{
-		Use:   "attach <id> <file>",
-		Short: "Upload a file and append it to the goal's description",
-		Long: "Upload a file as an attachment on a goal. The file is appended " +
+		Use:   "attach <id> <file>...",
+		Short: "Upload files and append them to the goal's description",
+		Long: "Upload one or more files as attachments on a goal. Each is appended, in order, " +
 			"to the goal's description as an inline image or link. Use \"-\" " +
 			"for <file> to read from stdin.",
-		Args: cobra.ExactArgs(2),
+		Args: cobra.MinimumNArgs(2),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			client, err := newAPIClient(cmd.Context())
 			if err != nil {
 				return err
 			}
-			ct, r, err := encodeMultipartFile(cmd, "file", args[1])
-			if err != nil {
-				return err
-			}
-			resp, err := client.GoalsAttachmentsCreateWithBodyWithResponse(cmd.Context(), args[0], nil, ct, r)
-			if err != nil {
-				return err
-			}
-			if resp.StatusCode() < 200 || resp.StatusCode() >= 300 {
-				return apiError(resp.StatusCode(), resp.Body)
-			}
-			fmt.Fprintf(cmd.OutOrStdout(), "Attached %s to goal %s\n", args[1], args[0])
-			return nil
+			return attachEach(cmd, "goal", args[0], args[1:], func(ct string, r io.Reader) (int, []byte, error) {
+				resp, err := client.GoalsAttachmentsCreateWithBodyWithResponse(cmd.Context(), args[0], nil, ct, r)
+				if err != nil {
+					return 0, nil, err
+				}
+				return resp.StatusCode(), resp.Body, nil
+			})
 		},
 	}
 }

@@ -118,11 +118,11 @@ timestripe spaces       list | get <id> | create | update <id> | delete <id>
 timestripe boards       list | get <id> | create | update <id> | delete <id>
 timestripe buckets      list | get <id> | create | update <id> | delete <id>
 timestripe goals        list | get <id> | create | update <id> | delete <id>
-                        | attach <id> <file> | done <goal> | reopen <goal>
+                        | attach <id> <file>... | done <goal> | reopen <goal>
                         (aliases: tasks, todos, items — the resource's
                          semantics are up to the user)
 timestripe comments     list | get <id> | create | update <id> | delete <id>
-                        | attach <id> <file>
+                        | attach <id> <file>...
 timestripe events       list | get <id>                     (read-only)
 timestripe folders      list | get <id> | create | update <id> | delete <id>
                         | goals list | goals get <id>
@@ -225,6 +225,17 @@ echo '{"space_id":"...","name":"Ship v1","horizon":"week"}' | \
 `goals update <id> --space <space>` moves a goal to another space. If its
 bucket, parent or assignee is not valid there the API rejects the move; replace
 them or clear them in the same command, e.g. `--bucket none --parent none`.
+
+`--attach <path>` (repeatable) on `create` and `update` for goals and comments,
+and on `add`, uploads files with the item. Place each in the description by file
+name with `![](attachment:chart.png)` (inline PNG, JPEG or GIF) or
+`[file](attachment:report.pdf)` (file card); use angle brackets for names with
+spaces or parentheses: `![](<attachment:my chart (1).png>)`. Unmentioned files go
+at the end. File names must be unique within a command. On `update` it requires
+`--description`, which replaces the current one. To append to an existing goal
+or comment use `goals attach <id> <file>...` or `comments attach <id> <file>...`;
+these upload one by one and stop at the first failure, reporting how many were
+attached.
 
 `--public` on goals and boards (`create` and `update`) makes the item viewable
 by **anyone with its URL**. Only set it when the user asks to share publicly.
@@ -333,8 +344,8 @@ EOF
 timestripe done gl_xyz
 timestripe done "Draft the Q3 plan"
 
-# Attach a file to a goal (appended inline to its description)
-timestripe goals attach gl_xyz ./screenshot.png
+# Attach files to a goal (appended in order to its description)
+timestripe goals attach gl_xyz ./screenshot.png ./notes.pdf
 
 # Delete a bucket
 timestripe buckets delete bkt_xyz

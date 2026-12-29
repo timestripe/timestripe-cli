@@ -189,6 +189,9 @@ func TestColorNormalisation(t *testing.T) {
 	if got := normalizeColor("ecce32"); got != "#ecce32" {
 		t.Errorf("normalizeColor(ecce32) = %q", got)
 	}
+	if got := normalizeColor("none"); got != "none" {
+		t.Errorf("normalizeColor(none) = %q", got)
+	}
 	if got := normalizeColor("#ecce32"); got != "#ecce32" {
 		t.Errorf("normalizeColor(#ecce32) = %q", got)
 	}

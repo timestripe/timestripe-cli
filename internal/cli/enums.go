@@ -59,7 +59,7 @@ func sortable(fields ...string) []string {
 
 // normalizeColor accepts "ecce32" for "#ecce32".
 func normalizeColor(v string) string {
-	if v != "" && !strings.HasPrefix(v, "#") {
+	if v != "" && !dates.IsNone(v) && !strings.HasPrefix(v, "#") {
 		return "#" + v
 	}
 	return v
