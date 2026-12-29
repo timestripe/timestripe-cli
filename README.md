@@ -198,6 +198,7 @@ The goal's bucket, parent, and assignee must be valid in the new space, so repla
 ```bash
 timestripe goals attach <goal-id> photo.png notes.pdf      # append to an existing goal
 timestripe comments attach <comment-id> a.png b.png
+timestripe goals attach <goal-id> - --filename report.pdf < report.pdf      # from stdin
 timestripe add "Trip" --space Home --attach photo.png --attach notes.pdf
 timestripe comments create "Done, see:" --goal Trip --attach result.png
 ```

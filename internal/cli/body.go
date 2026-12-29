@@ -62,13 +62,13 @@ func encodeJSONBody(body map[string]any) (string, io.Reader, error) {
 }
 
 // encodeMultipartFile builds a multipart/form-data body with a single file
-// field. path may be "-" to read from stdin (filename defaults to "stdin").
-func encodeMultipartFile(cmd *cobra.Command, field, path string) (string, io.Reader, error) {
+// field. path may be "-" to read from stdin under the name stdinName.
+func encodeMultipartFile(cmd *cobra.Command, field, path, stdinName string) (string, io.Reader, error) {
 	var src io.Reader
 	name := filepath.Base(path)
 	if path == "-" {
 		src = cmd.InOrStdin()
-		name = "stdin"
+		name = stdinName
 	} else {
 		f, err := os.Open(path)
 		if err != nil {
